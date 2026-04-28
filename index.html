@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>사계절 스튜디오 | 경험이 증명하는 본식스냅</title>
+  <meta name="description" content="10,000쌍 이상의 부부가 선택한 프리미엄 웨딩 스냅 스튜디오. 신라호텔, 그랜드하얏트, 롯데호텔, 파크하얏트 등 서울 주요 베뉴 전문 촬영. Classic ₩150만~, Premium ₩230만~, Signature ₩380만~." />
+  <meta property="og:title" content="사계절 스튜디오 | 경험이 증명하는 본식스냅" />
+  <meta property="og:description" content="10,000쌍 선택, 네이버 카페 22,620명. 신라호텔·그랜드하얏트·롯데호텔·파크하얏트 전문 웨딩스냅." />
+  <meta property="og:type" content="website" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <!-- EmailJS -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <!-- 사이트 설정 (Supabase 키 등) -->
+  <script src="js/config.js"></script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'charcoal': '#2C2C2C',
+            'gold': '#C5A47E',
+            'gold-dark': '#A8855A',
+            'gold-light': '#E8D5BC',
+            'navy': '#1D4ED8',
+            'ivory': '#FDFCF8',
+            'ivory-dark': '#F5F0E8',
+            'graytext': '#4B5563',
+          },
+          fontFamily: {
+            'serif-kr': ['Noto Serif KR', 'serif'],
+            'sans-kr': ['Noto Sans KR', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    *{box-sizing:border-box;}
+    body{font-family:'Noto Sans KR',sans-serif;color:#2C2C2C;background:#fff;}
+    ::-webkit-scrollbar{width:5px;}
+    ::-webkit-scrollbar-thumb{background:#C5A47E;border-radius:3px;}
+
+    /* ── Hero ── */
+    .hero-bg{position:relative;overflow:hidden;background:#1a1a1a;}
+    .hero-bg::before{
+      content:'';position:absolute;inset:0;
+      background:url('https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=1920&q=90&fm=webp&fit=crop&crop=center') center/cover no-repeat;
+      opacity:0.48;
+    }
+    .hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(160deg,rgba(0,0,0,0.08) 0%,rgba(0,0,0,0.62) 100%);}
+
+    /* ── Gallery ── */
+    .gallery-overlay{opacity:1;transition:opacity .35s ease;}
+    .gallery-card:hover .gallery-overlay{opacity:1;}
+    .gallery-card img{transition:transform .55s ease;}
+    .gallery-card:hover img{transform:scale(1.07);}
+
+    /* ── Nav ── */
+    .nav-sticky{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+    .nav-scrolled{background:rgba(255,255,255,0.97)!important;box-shadow:0 2px 20px rgba(0,0,0,0.09);}
+
+    /* ── Package cards ── */
+    .pkg-card{transition:transform .3s ease,box-shadow .3s ease;}
+    .pkg-card:hover{transform:translateY(-8px);box-shadow:0 28px 70px rgba(197,164,126,.22);}
+
+    /* ── Modal ── */
+    .modal-backdrop{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+
+    /* ── Floating CTA ── */
+    .float-cta{animation:floatBounce 3s ease-in-out infinite;}
+    @keyframes floatBounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+
+    /* ══ FILTER SYSTEM v2 — overflow-safe, fully responsive ══ */
+
+    /* ── Bar wrapper ── */
+    #filter-bar{
+      background:#fff;border-bottom:1px solid #F0EDE8;
+      position:sticky;top:64px;z-index:40;
+      box-shadow:0 2px 12px rgba(0,0,0,.05);
+    }
+    #filter-bar-inner{
+      max-width:1280px;margin:0 auto;padding:0 20px;
+      display:flex;align-items:center;gap:8px;
+      min-height:56px;box-sizing:border-box;
+      overflow:visible; /* let dropdowns overflow */
+    }
+
+    /* ── Desktop/Mobile visibility ── */
+    #fd-desktop{display:none;} /* shown by JS on ≥768px */
+    #fd-mobile{display:flex;}  /* shown by default, hidden on ≥768px */
+    @media(min-width:768px){
+      #fd-desktop{display:flex!important;align-items:center;gap:8px;flex:1;min-width:0;}
+      #fd-mobile{display:none!important;}
+    }
+
+    /* ── Desktop trigger button ── */
+    .fd-trigger{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:8px 14px;
+      border:1.5px solid #E5E7EB;border-radius:10px;
+      background:#fff;font-size:13px;font-weight:500;color:#4B5563;
+      cursor:pointer;white-space:nowrap;flex-shrink:0;
+      transition:border-color .18s,box-shadow .18s,background .18s,color .18s;
+      font-family:'Noto Sans KR',sans-serif;
+    }
+    .fd-trigger:hover{border-color:#C5A47E;background:#FDFCF8;color:#2C2C2C;}
+    .fd-trigger:focus-visible{outline:2.5px solid #C5A47E;outline-offset:2px;}
+    .fd-trigger.active{
+      border-color:#C5A47E;background:#FDF5EC;
+      color:#2C2C2C;font-weight:700;
+      box-shadow:0 0 0 3px rgba(197,164,126,.13);
+    }
+    .fd-trigger[aria-expanded=true]{
+      border-color:#C5A47E;
+      box-shadow:0 0 0 3px rgba(197,164,126,.18);
+    }
+    .fd-caret{font-size:9px;transition:transform .22s;flex-shrink:0;color:#9CA3AF;}
+    .fd-trigger[aria-expanded=true] .fd-caret{transform:rotate(180deg);}
+
+    /* ── Dropdown panel ── */
+    .fd-wrap{position:relative;flex-shrink:0;}
+    .fd-panel{
+      position:absolute;top:calc(100% + 8px);left:0;
+      min-width:180px;
+      background:#fff;border:1.5px solid #EBEBEB;border-radius:14px;
+      box-shadow:0 12px 40px rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.06);
+      z-index:500;padding:6px;
+      opacity:0;transform:translateY(-8px) scale(.97);
+      pointer-events:none;
+      transition:opacity .17s ease,transform .17s ease;
+      transform-origin:top left;
+    }
+    .fd-panel.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;}
+
+    /* ── Dropdown option ── */
+    .fd-option{
+      display:flex;align-items:center;gap:10px;
+      padding:9px 12px;border-radius:9px;
+      font-size:13px;cursor:pointer;color:#4B5563;
+      transition:background .13s;user-select:none;
+      font-family:'Noto Sans KR',sans-serif;
+    }
+    .fd-option:hover{background:#FDFCF8;color:#2C2C2C;}
+    .fd-option:focus-visible{outline:2px solid #C5A47E;outline-offset:-2px;border-radius:9px;}
+    .fd-option.sel{background:#FDF5EC;color:#2C2C2C;font-weight:700;}
+    .fd-dot{
+      width:15px;height:15px;border-radius:50%;
+      border:1.5px solid #D1D5DB;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;
+      transition:background .13s,border-color .13s;
+    }
+    .fd-option.sel .fd-dot{background:#C5A47E;border-color:#C5A47E;}
+    .fd-dot-inner{width:5px;height:5px;border-radius:50%;background:#fff;}
+
+    /* ── Chip row ── */
+    #chip-row{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow:hidden;}
+    .fchip{
+      display:inline-flex;align-items:center;gap:4px;
+      padding:4px 9px 4px 11px;
+      background:#FDF5EC;border:1.5px solid #C5A47E;
+      color:#2C2C2C;border-radius:20px;
+      font-size:11px;font-weight:700;white-space:nowrap;flex-shrink:0;
+      animation:chipPop .15s ease;
+    }
+    @keyframes chipPop{from{opacity:0;transform:scale(.85);}to{opacity:1;transform:scale(1);}}
+    .fchip-x{
+      width:15px;height:15px;border-radius:50%;
+      background:transparent;border:none;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;
+      padding:0;color:#A8855A;font-size:8px;
+      transition:background .13s;
+    }
+    .fchip-x:hover{background:rgba(197,164,126,.22);}
+    .fchip-x:focus-visible{outline:2px solid #C5A47E;outline-offset:1px;}
+
+    /* ── Sort & separator ── */
+    .fd-sep{width:1px;height:20px;background:#E5E7EB;flex-shrink:0;margin:0 4px;}
+    .fd-sort{
+      appearance:none;-webkit-appearance:none;
+      background:transparent;font-size:12px;font-weight:700;
+      color:#4B5563;border:none;cursor:pointer;
+      padding-right:18px;font-family:'Noto Sans KR',sans-serif;
+    }
+    .fd-sort:focus{outline:2px solid #C5A47E;outline-offset:2px;border-radius:4px;}
+    .fd-sort-wrap{position:relative;display:flex;align-items:center;flex-shrink:0;}
+    .fd-sort-wrap>.fd-sort-icon{
+      position:absolute;right:0;font-size:8px;
+      color:#9CA3AF;pointer-events:none;
+    }
+
+    /* ── Reset button ── */
+    #reset-all-btn{
+      display:none;align-items:center;gap:5px;
+      padding:6px 11px;border-radius:8px;
+      font-size:12px;font-weight:700;color:#9CA3AF;
+      background:transparent;border:none;cursor:pointer;
+      white-space:nowrap;flex-shrink:0;
+      transition:color .15s,background .15s;
+      font-family:'Noto Sans KR',sans-serif;
+    }
+    #reset-all-btn.visible{display:inline-flex;}
+    #reset-all-btn:hover{color:#EF4444;background:#FFF0F0;}
+    #reset-all-btn:focus-visible{outline:2px solid #EF4444;outline-offset:2px;}
+
+    /* ── Mobile filter button ── */
+    #fd-mobile{align-items:center;gap:10px;width:100%;}
+    .mob-fd-btn{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:9px 16px;background:#fff;
+      border:1.5px solid #E5E7EB;border-radius:10px;
+      font-size:13px;font-weight:700;color:#2C2C2C;
+      cursor:pointer;flex-shrink:0;
+      transition:border-color .18s,background .18s,color .18s;
+      font-family:'Noto Sans KR',sans-serif;min-height:44px;
+    }
+    .mob-fd-btn.on{border-color:#C5A47E;background:#FDF5EC;color:#A8855A;}
+    .mob-fd-btn:focus-visible{outline:2.5px solid #C5A47E;outline-offset:2px;}
+    .mob-fd-count{
+      min-width:18px;height:18px;border-radius:9px;
+      background:#C5A47E;color:#fff;
+      font-size:10px;font-weight:900;
+      display:flex;align-items:center;justify-content:center;padding:0 4px;
+    }
+
+    /* Mobile active-chips strip — inside #fd-mobile */
+    #mob-active-chips{display:flex;align-items:center;gap:5px;flex:1;min-width:0;overflow:hidden;}
+    .mob-handle{
+      width:36px;height:4px;border-radius:2px;
+      background:#E5E7EB;margin:12px auto 0;
+    }
+    .mob-group-label{
+      font-size:11px;font-weight:700;color:#9CA3AF;
+      letter-spacing:.08em;text-transform:uppercase;
+      display:flex;align-items:center;gap:6px;margin-bottom:10px;
+    }
+    .mob-group-label i{color:#C5A47E;font-size:10px;}
+    .mob-opt{
+      width:100%;text-align:left;
+      padding:10px 14px;border-radius:10px;
+      border:1.5px solid #E5E7EB;
+      font-size:13px;font-weight:500;color:#4B5563;
+      background:#fff;cursor:pointer;
+      display:flex;align-items:center;justify-content:space-between;
+      transition:border-color .13s,background .13s,color .13s;
+      font-family:'Noto Sans KR',sans-serif;min-height:44px;
+    }
+    .mob-opt:hover{border-color:rgba(197,164,126,.4);background:#FDFCF8;}
+    .mob-opt:focus-visible{outline:2px solid #C5A47E;outline-offset:2px;}
+    .mob-opt.sel{
+      border-color:#C5A47E;background:#FDF5EC;
+      color:#2C2C2C;font-weight:700;
+    }
+    .mob-opt.sel::after{content:'✓';color:#C5A47E;font-size:13px;font-weight:900;}
+
+    /* ── Svc tab ── */
+    .svc-tab.active{background:#C5A47E;color:#fff;border-bottom:3px solid #A8855A;}
+
+    /* ── Page routing ── */
+    .page{display:none;}.page.active{display:block;}
+
+    /* ── Review card ── */
+    .review-card{background:linear-gradient(135deg,#FDFCF8 0%,#FFF9F0 100%);border-left:3px solid #C5A47E;}
+
+    /* ── Compare table ── */
+    .compare-yes{color:#16a34a;}.compare-no{color:#dc2626;}
+
+    /* ── Form ── */
+    .form-input:focus{outline:none;border-color:#C5A47E;box-shadow:0 0 0 3px rgba(197,164,126,.15);}
+
+    /* ── Lazy load ── */
+    .lazy-img{opacity:0;transition:opacity .55s ease;}.lazy-img.loaded{opacity:1;}
+
+    /* ── Animations ── */
+    @keyframes fadeUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+    .anim-up{animation:fadeUp .85s ease forwards;}
+    .anim-up-d1{animation:fadeUp .85s ease .2s forwards;opacity:0;}
+    .anim-up-d2{animation:fadeUp .85s ease .45s forwards;opacity:0;}
+    .anim-up-d3{animation:fadeUp .85s ease .7s forwards;opacity:0;}
+
+    /* ── Mobile menu ── */
+    #mobile-menu{transition:max-height .35s ease,opacity .35s ease;max-height:0;overflow:hidden;opacity:0;}
+    #mobile-menu.open{max-height:480px;opacity:1;}
+
+    /* ── Sticky pricing bar ── */
+    .sticky-pricing-bar{position:fixed;bottom:0;left:0;right:0;z-index:40;background:#2C2C2C;color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 20px;box-shadow:0 -4px 20px rgba(0,0,0,.25);}
+
+    /* ── Venue badge ── */
+    .venue-badge{position:absolute;top:10px;left:10px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;}
+
+    /* ── Toast ── */
+    #toast{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);background:#2C2C2C;color:#fff;padding:12px 24px;border-radius:30px;font-size:13px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;}
+    #toast.show{opacity:1;}
+
+    /* ── Skeleton ── */
+    .img-skeleton{background:linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;}
+    @keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+
+    /* ── Lightbox ── */
+    #lightbox{display:none;position:fixed;inset:0;z-index:[200];background:rgba(0,0,0,.92);align-items:center;justify-content:center;}
+    #lightbox.show{display:flex;}
+    #lightbox-img{max-width:90vw;max-height:82vh;object-fit:contain;border-radius:8px;box-shadow:0 0 60px rgba(0,0,0,.8);}
+    .lb-btn{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s;}
+    .lb-btn:hover{background:rgba(197,164,126,.7);}
+    #lb-prev{left:16px;}
+    #lb-next{right:16px;}
+
+    /* ── Venue grid card tall ── */
+    .venue-portrait{aspect-ratio:3/4;}
+
+    /* ── EmailJS guide banner ── */
+    #emailjs-guide{background:linear-gradient(135deg,#FEF3C7,#FDE68A);border:1px solid #F59E0B;color:#92400E;}
+  </style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- ===== NAV ===== -->
+<header id="main-nav" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 nav-sticky bg-white/90">
+  <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      <!-- Logo -->
+      <a href="#" onclick="navigateTo('home');return false;" class="flex items-center gap-2 cursor-pointer select-none">
+        <div class="w-9 h-9 bg-gold rounded-full flex items-center justify-center shrink-0 shadow-md">
+          <i class="fas fa-camera text-white text-sm"></i>
+        </div>
+        <span class="font-serif-kr font-700 text-xl text-charcoal tracking-tight">사계절 스튜디오</span>
+      </a>
+      <!-- Desktop nav -->
+      <ul id="desktop-nav" class="hidden md:flex items-center gap-5 list-none m-0 p-0">
+        <li><a href="#" onclick="navigateTo('home');return false;" class="nav-link text-sm font-500 text-graytext hover:text-gold transition-colors">홈</a></li>
+        <li><a href="#" onclick="navigateTo('gallery');return false;" class="nav-link text-sm font-500 text-graytext hover:text-gold transition-colors">갤러리</a></li>
+        <li><a href="#" onclick="navigateTo('pricing');return false;" class="nav-link text-sm font-500 text-graytext hover:text-gold transition-colors">가격</a></li>
+        <li><a href="#" onclick="navigateTo('services');return false;" class="nav-link text-sm font-500 text-graytext hover:text-gold transition-colors">서비스</a></li>
+        <li><a href="#" onclick="navigateTo('about');return false;" class="nav-link text-sm font-500 text-graytext hover:text-gold transition-colors">소개</a></li>
+        <li><a href="https://cafe.naver.com" target="_blank" rel="noopener" class="text-sm font-500 text-green-600 hover:text-green-700 flex items-center gap-1"><i class="fas fa-mug-hot text-xs"></i>카페</a></li>
+        <li><a href="#" onclick="navigateTo('contact');return false;" class="bg-gold text-white text-sm font-700 px-5 py-2 rounded-full hover:bg-gold-dark transition-colors shadow-md">문의하기</a></li>
+      </ul>
+      <button class="md:hidden p-2 text-charcoal" onclick="toggleMobileMenu()" aria-label="메뉴열기"><i class="fas fa-bars text-xl"></i></button>
+    </div>
+    <!-- Mobile nav -->
+    <div id="mobile-menu">
+      <ul class="py-3 space-y-1 list-none border-t border-gray-100 m-0 p-0 pb-4">
+        <li><a href="#" onclick="navigateTo('home');closeMobileMenu();return false;" class="block px-4 py-3 text-sm text-graytext hover:bg-ivory hover:text-gold rounded-lg">🏠 홈</a></li>
+        <li><a href="#" onclick="navigateTo('gallery');closeMobileMenu();return false;" class="block px-4 py-3 text-sm text-graytext hover:bg-ivory hover:text-gold rounded-lg">🖼️ 갤러리</a></li>
+        <li><a href="#" onclick="navigateTo('pricing');closeMobileMenu();return false;" class="block px-4 py-3 text-sm text-graytext hover:bg-ivory hover:text-gold rounded-lg">💰 가격</a></li>
+        <li><a href="#" onclick="navigateTo('services');closeMobileMenu();return false;" class="block px-4 py-3 text-sm text-graytext hover:bg-ivory hover:text-gold rounded-lg">✨ 서비스</a></li>
+        <li><a href="#" onclick="navigateTo('about');closeMobileMenu();return false;" class="block px-4 py-3 text-sm text-graytext hover:bg-ivory hover:text-gold rounded-lg">👥 소개</a></li>
+        <li><a href="#" onclick="navigateTo('contact');closeMobileMenu();return false;" class="block px-4 py-3 text-sm font-700 text-gold hover:bg-ivory rounded-lg">📩 문의하기</a></li>
+        <li><a href="admin.html" class="block px-4 py-3 text-xs text-gray-400 hover:text-gray-500 rounded-lg">🔒 관리자</a></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main id="app" class="pt-16">
+
+<!-- ================================================================
+     HOME PAGE
+================================================================ -->
+<section id="page-home" class="page active">
+
+  <!-- Hero -->
+  <div class="hero-bg min-h-screen flex items-center justify-center relative">
+    <div class="relative z-10 text-center text-white max-w-4xl mx-auto px-6 py-24">
+      <div class="anim-up">
+        <span class="inline-block bg-gold/20 border border-gold/50 text-gold text-xs font-500 px-5 py-1.5 rounded-full mb-6 tracking-widest uppercase">Premium Wedding Studio · Since 2012</span>
+      </div>
+      <h1 class="font-serif-kr font-700 text-4xl sm:text-5xl lg:text-6xl leading-tight mb-6 anim-up-d1">
+        경험이 증명하는 본식스냅.<br>
+        <span class="text-gold">가장 빛나는 하루</span>를 기록합니다.
+      </h1>
+      <p class="text-white/75 text-lg sm:text-xl mb-10 anim-up-d2 font-300 leading-relaxed">
+        신라호텔 · 그랜드하얏트 · 롯데호텔 · 파크하얏트 등 프리미엄 베뉴 전문<br class="hidden sm:block">
+        10,000쌍 이상이 선택한 사계절 스튜디오와 함께하세요
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center anim-up-d2">
+        <button onclick="navigateTo('contact')" class="bg-gold hover:bg-gold-dark text-white font-700 px-9 py-4 rounded-full text-base transition-all duration-300 shadow-xl shadow-gold/30">
+          <i class="fas fa-stopwatch mr-2"></i>3분 만에 견적 확인
+        </button>
+        <button onclick="navigateTo('gallery')" class="border-2 border-white/60 hover:border-white text-white font-500 px-9 py-4 rounded-full text-base transition-all hover:bg-white/10">
+          <i class="fas fa-images mr-2"></i>포트폴리오 보기
+        </button>
+      </div>
+      <!-- Trust badges -->
+      <div class="flex flex-wrap justify-center gap-6 mt-14 text-white/65 text-sm anim-up-d3">
+        <div class="flex items-center gap-2"><i class="fas fa-heart text-gold"></i><span>10,000+ 커플 촬영</span></div>
+        <div class="flex items-center gap-2"><i class="fas fa-star text-gold"></i><span>네이버 카페 22,620명</span></div>
+        <div class="flex items-center gap-2"><i class="fas fa-award text-gold"></i><span>12년 베뉴 전문 경력</span></div>
+        <div class="flex items-center gap-2"><i class="fas fa-camera text-gold"></i><span>10개+ 베뉴 전문 파트너십</span></div>
+      </div>
+    </div>
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/40 animate-bounce z-10">
+      <i class="fas fa-chevron-down text-xl"></i>
+    </div>
+  </div>
+
+  <!-- 베뉴별 포트폴리오 섹션 -->
+  <div class="bg-ivory py-20 px-4">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-14">
+        <span class="text-gold text-xs font-700 tracking-widest uppercase">Portfolio by Venue</span>
+        <h2 class="font-serif-kr font-700 text-3xl sm:text-4xl mt-3 mb-3">베뉴별 맞춤 포트폴리오</h2>
+        <p class="text-graytext text-sm">각 예식장의 빛과 분위기를 완벽하게 담아냅니다</p>
+      </div>
+      <!-- 4컬럼 그리드 -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <!-- 신라호텔 -->
+        <div class="gallery-card relative rounded-2xl overflow-hidden shadow-lg cursor-pointer group venue-portrait" onclick="openVenueGallery('신라호텔')">
+          <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=600&q=85&fm=webp&fit=crop&crop=center" alt="신라호텔 웨딩스냅" class="w-full h-full object-cover lazy-img" loading="lazy">
+          <div class="gallery-overlay absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent flex flex-col justify-end p-5">
+            <h3 class="text-white font-serif-kr font-600 text-lg leading-tight">신라호텔</h3>
+            <p class="text-white/70 text-xs mt-1 mb-3">클래식 럭셔리 · 밝은 홀</p>
+            <div class="flex gap-2 flex-wrap">
+              <span class="bg-gold text-white text-xs px-3 py-1.5 rounded-full font-600">상세 보기</span>
+              <button onclick="event.stopPropagation();navigateTo('contact')" class="bg-white/20 text-white text-xs px-3 py-1.5 rounded-full hover:bg-white/30 transition-colors">이 베뉴 상담</button>
+            </div>
+          </div>
+          <div class="venue-badge bg-gold text-white">인기 베뉴</div>
+        </div>
+        <!-- 그랜드하얏트 -->
+        <div class="gallery-card relative rounded-2xl overflow-hidden shadow-lg cursor-pointer group venue-portrait" onclick="openVenueGallery('그랜드하얏트')">
+          <img src="https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=600&q=85&fm=webp&fit=crop&crop=center" alt="그랜드하얏트 웨딩스냅" class="w-full h-full object-cover lazy-img" loading="lazy">
+          <div class="gallery-overlay absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent flex flex-col justify-end p-5">
+            <h3 class="text-white font-serif-kr font-600 text-lg">그랜드하얏트</h3>
+            <p class="text-white/70 text-xs mt-1 mb-3">모던 엘레강스 · 야경 명소</p>
+            <div class="flex gap-2 flex-wrap">
+              <span class="bg-gold text-white text-xs px-3 py-1.5 rounded-full font-600">상세 보기</span>
+              <button onclick="event.stopPropagation();navigateTo('contact')" class="bg-white/20 text-white text-xs px-3 py-1.5 rounded-full hover:bg-white/30 transition-colors">이 베뉴 상담</button>
+            </div>
+          </div>
+          <div class="venue-badge bg-charcoal/80 text-white">야경 특화</div>
+        </div>
+        <!-- 롯데호텔 -->
+        <div class="gallery-card relative rounded-2xl overflow-hidden shadow-lg cursor-pointer group venue-portrait" onclick="openVenueGallery('롯데호텔')">
+          <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=600&q=85&fm=webp&fit=crop&crop=center" alt="롯데호텔 웨딩스냅" class="w-full h-full object-cover lazy-img" loading="lazy">
+          <div class="gallery-overlay absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent flex flex-col justify-end p-5">
+            <h3 class="text-white font-serif-kr font-600 text-lg">롯데호텔</h3>
+            <p class="text-white/70 text-xs mt-1 mb-3">그랜드 클래식 · 대형 볼룸</p>
+            <div class="flex gap-2 flex-wrap">
+              <span class="bg-gold text-white text-xs px-3 py-1.5 rounded-full font-600">상세 보기</span>
+              <button onclick="event.stopPropagation();navigateTo('contact')" class="bg-white/20 text-white text-xs px-3 py-1.5 rounded-full hover:bg-white/30 transition-colors">이 베뉴 상담</button>
+            </div>
+          </div>
+        </div>
+        <!-- 파크하얏트 -->
+        <div class="gallery-card relative rounded-2xl overflow-hidden shadow-lg cursor-pointer group venue-portrait" onclick="openVenueGallery('파크하얏트')">
+          <img src="https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=600&q=85&fm=webp&fit=crop&crop=center" alt="파크하얏트 웨딩스냅" class="w-full h-full object-cover lazy-img" loading="lazy">
+          <div class="gallery-overlay absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent flex flex-col justify-end p-5">
+            <h3 class="text-white font-serif-kr font-600 text-lg">파크하얏트</h3>
+            <p class="text-white/70 text-xs mt-1 mb-3">미니멀 모던 · 자연광 풍부</p>
+            <div class="flex gap-2 flex-wrap">
+              <span class="bg-gold text-white text-xs px-3 py-1.5 rounded-full font-600">상세 보기</span>
+              <button onclick="event.stopPropagation();navigateTo('contact')" class="bg-white/20 text-white text-xs px-3 py-1.5 rounded-full hover:bg-white/30 transition-colors">이 베뉴 상담</button>
+            </div>
+          </div>
+          <div class="venue-badge bg-green-600/80 text-white">자연광 특화</div>
+        </div>
+      </div>
+      <div class="text-center mt-10">
+        <button onclick="navigateTo('gallery')" class="border-2 border-gold text-gold font-700 px-8 py-3.5 rounded-full hover:bg-gold hover:text-white transition-all">
+          전체 포트폴리오 보기 (10개 베뉴) <i class="fas fa-arrow-right ml-2"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 신뢰 후기 -->
+  <div class="bg-white py-20 px-4">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-12">
+        <span class="text-gold text-xs font-700 tracking-widest uppercase">Real Reviews</span>
+        <h2 class="font-serif-kr font-700 text-3xl sm:text-4xl mt-3 mb-5">이미 10,000쌍의 부부가 선택했습니다</h2>
+        <div class="flex flex-wrap justify-center gap-4 mt-5">
+          <div class="flex items-center gap-2 bg-green-50 px-4 py-2 rounded-full border border-green-100">
+            <i class="fas fa-mug-hot text-green-600 text-sm"></i><span class="text-sm font-700 text-green-700">네이버 카페 22,620명</span>
+          </div>
+          <div class="flex items-center gap-2 bg-yellow-50 px-4 py-2 rounded-full border border-yellow-100">
+            <span class="text-yellow-500 text-sm">★★★★★</span><span class="text-sm font-700 text-yellow-700">평균 별점 4.97</span>
+          </div>
+          <div class="flex items-center gap-2 bg-blue-50 px-4 py-2 rounded-full border border-blue-100">
+            <i class="fas fa-rotate text-blue-500 text-sm"></i><span class="text-sm font-700 text-blue-700">재방문율 62%</span>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="review-card p-6 rounded-2xl">
+          <div class="flex text-yellow-400 mb-3 text-sm gap-0.5">★★★★★</div>
+          <p class="text-graytext text-sm leading-relaxed mb-4">"신라호텔에서 결혼했는데 사진이 정말 동화같이 나왔어요. 촬영 당일 긴장한 저희를 편안하게 이끌어주셨고, 보정도 제 취향 저격이었어요. 지인들한테 무조건 추천하고 있어요!"</p>
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-gold/20 flex items-center justify-center"><span class="text-gold text-xs font-700">김</span></div>
+            <div><p class="text-xs font-700">김*연 & 박*준</p><p class="text-xs text-graytext">신라호텔 · 2024년 10월</p></div>
+          </div>
+        </div>
+        <div class="review-card p-6 rounded-2xl">
+          <div class="flex text-yellow-400 mb-3 text-sm gap-0.5">★★★★★</div>
+          <p class="text-graytext text-sm leading-relaxed mb-4">"그랜드하얏트 야경 사진이 너무 예뻐요! 다른 스튜디오 쇼룸을 몇 군데 돌아봤는데 사계절 스튜디오 포트폴리오가 압도적이었어요. 결과물도 기대 이상이었습니다."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-gold/20 flex items-center justify-center"><span class="text-gold text-xs font-700">이</span></div>
+            <div><p class="text-xs font-700">이*영 & 최*훈</p><p class="text-xs text-graytext">그랜드하얏트 · 2024년 9월</p></div>
+          </div>
+        </div>
+        <div class="review-card p-6 rounded-2xl">
+          <div class="flex text-yellow-400 mb-3 text-sm gap-0.5">★★★★★</div>
+          <p class="text-graytext text-sm leading-relaxed mb-4">"5주년 기념 리마인드웨딩으로 재방문했어요. 처음 결혼식 때도 사계절이었는데 역시 실망 없어요. 드레스 대여부터 헤어메이크업까지 패키지로 해주셔서 너무 편했습니다."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-gold/20 flex items-center justify-center"><span class="text-gold text-xs font-700">박</span></div>
+            <div><p class="text-xs font-700">박*민 & 정*서</p><p class="text-xs text-graytext">리마인드웨딩 · 2024년 11월</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="text-center mt-10">
+        <a href="https://cafe.naver.com" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-green-50 border border-green-200 text-green-700 font-700 px-8 py-3 rounded-full hover:bg-green-100 transition-colors">
+          <i class="fas fa-mug-hot"></i>네이버 카페에서 실제 후기 더 보기 <i class="fas fa-external-link-alt text-xs ml-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 패키지 프리뷰 -->
+  <div class="bg-charcoal py-20 px-4">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-14">
+        <span class="text-gold text-xs font-700 tracking-widest uppercase">Transparent Pricing</span>
+        <h2 class="font-serif-kr font-700 text-3xl sm:text-4xl text-white mt-3 mb-3">숨김 없는 정찰제 패키지</h2>
+        <p class="text-white/55 text-sm">모든 비용을 처음부터 투명하게 안내드립니다</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Classic -->
+        <div class="pkg-card bg-white/5 border border-white/10 rounded-2xl p-7 hover:border-gold/40">
+          <div class="text-3xl mb-4">🕊️</div>
+          <h3 class="text-white font-serif-kr font-600 text-xl mb-1">Classic</h3>
+          <p class="text-white/50 text-xs mb-5">본식 촬영 + 보정 완성컷 기본 패키지</p>
+          <div class="text-3xl font-700 text-gold mb-1">₩150만원<span class="text-base">~</span></div>
+          <p class="text-white/35 text-xs mb-6">VAT 별도 / 베뉴·지역별 상이</p>
+          <ul class="space-y-2 text-sm text-white/65 mb-7">
+            <li class="flex gap-2 items-center"><i class="fas fa-check text-gold text-xs w-3"></i>본식 촬영 4시간</li>
+            <li class="flex gap-2 items-center"><i class="fas fa-check text-gold text-xs w-3"></i>보정 완성컷 130장</li>
+            <li class="flex gap-2 items-center"><i class="fas fa-check text-gold text-xs w-3"></i>원본 파일 전체 제공</li>
+            <li class="flex gap-2 items-center"><i class="fas fa-check text-gold text-xs w-3"></i>온라인 갤러리 3년 보관</li>
+            <li class="flex gap-2 items-center"><i class="fas fa-check text-gold text-xs w-3"></i>사전 미팅 1회</li>
+          </ul>
+          <button onclick="navigateTo('contact')" class="w-full border border-gold text-gold font-700 py-3 rounded-xl hover:bg-gold hover:text-white transition-all">패키지 상담 신청</button>
+        </div>
+        <!-- Premium -->
+        <div class="pkg-card bg-gold rounded-2xl p-7 relative">
+          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-charcoal text-gold text-xs font-700 px-4 py-1.5 rounded-full border border-gold/40 whitespace-nowrap">⭐ BEST SELLER</div>
+          <div class="text-3xl mb-4">💍</div>
+          <h3 class="text-white font-serif-kr font-600 text-xl mb-1">Premium</h3>
+          <p class="text-white/80 text-xs mb-5">세컨슈터 + 앨범 포함 완성형 패키지</p>
+          <div class="text-3xl font-700 text-white mb-1">₩230만원<span class="text-base">~</span></div>
+          <p class="text-white/55 text-xs mb-6">VAT 별도 / 베뉴·지역별 상이</p>
+          <ul class="space-y-2 text-sm text-white/90 mb-7">
+            <li class="flex gap-2 items-center"><i class="fas fa-check text-white text-xs w-3"></i>본식 촬영 6시간</li>
+            <li class="flex gap-2 items-center"><i class="fas fa-check text-white text-xs w-3"></i>보정 완성컷 200장</li>
+            <li class="flex gap-2 items-center"><i class="fas fa-check text-white text-xs w-3"></i>원본 파일 전체 제공</li>
+            <li class="flex gap-2 items-center"><i class="fas fa-check text-white text-xs w-3"></i>세컨슈터 포함 (2인 작가)</li>
+            <li class="flex gap-2 items-center"><i class="fas fa-check text-white text-xs w-3"></i>스탠다드 앨범 1권 (30p)</li>
+          </ul>
+          <button onclick="navigateTo('contact')" class="w-full bg-white text-gold font-700 py-3 rounded-xl hover:bg-ivory transition-all">패키지 상담 신청</button>
+        </div>
+        <!-- Signature -->
+        <div class="pkg-card bg-white/5 border border-white/10 rounded-2xl p-7 hover:border-gold/40">
+          <div class="text-3xl mb-4">👑</div>
+          <h3 class="text-white font-serif-kr font-600 text-xl mb-1">Signature</h3>
+          <p class="text-white/50 text-xs mb-5">데이플랜 + 영상 + 프리미엄 앨범 풀패키지</p>
+          <div class="text-3xl font-700 text-gold mb-1">₩380만원<span class="text-base">~</span></div>
+          <p class="text-white/35 text-xs mb-6">VAT 별도 / 베뉴·지역별 상이</p>
+          <ul class="space-y-2 text-sm text-white/65 mb-7">
+            <li class="flex gap-2 items-center"><i class="fas fa-check text-gold text-xs w-3"></i>데이플랜 풀 촬영 (8h+)</li>
+            <li class="flex gap-2 items-center"><i class="fas fa-check text-gold text-xs w-3"></i>보정 완성컷 280장</li>
+            <li class="flex gap-2 items-center"><i class="fas fa-check text-gold text-xs w-3"></i>하이라이트 영상 (3~5분)</li>
+            <li class="flex gap-2 items-center"><i class="fas fa-check text-gold text-xs w-3"></i>세컨슈터 포함</li>
+            <li class="flex gap-2 items-center"><i class="fas fa-check text-gold text-xs w-3"></i>프리미엄 앨범 2권 (50p)</li>
+          </ul>
+          <button onclick="navigateTo('contact')" class="w-full border border-gold text-gold font-700 py-3 rounded-xl hover:bg-gold hover:text-white transition-all">패키지 상담 신청</button>
+        </div>
+      </div>
+      <div class="text-center mt-8">
+        <button onclick="navigateTo('pricing')" class="text-white/50 hover:text-gold text-sm transition-colors">패키지 전체 비교표 보기 <i class="fas fa-arrow-right ml-1"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 숫자로 보는 사계절 -->
+  <div class="bg-charcoal py-20 px-4" id="stats-counter-section">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-12">
+        <span class="text-gold text-xs font-700 tracking-widest uppercase">By The Numbers</span>
+        <h2 class="font-serif-kr font-700 text-2xl sm:text-3xl mt-3 text-white">숫자로 증명하는 사계절 스튜디오</h2>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+        <div class="text-center bg-white/5 border border-white/10 rounded-2xl p-7 hover:border-gold/40 transition-colors group">
+          <div class="w-12 h-12 rounded-2xl bg-gold/20 flex items-center justify-center mx-auto mb-4 group-hover:bg-gold/30 transition-colors">
+            <i class="fas fa-heart text-gold text-xl"></i>
+          </div>
+          <div class="text-4xl font-700 text-gold font-serif-kr" data-count-to="10000" data-suffix="+">0</div>
+          <div class="text-white/50 text-xs mt-2 leading-tight">촬영 커플 수</div>
+        </div>
+        <div class="text-center bg-white/5 border border-white/10 rounded-2xl p-7 hover:border-gold/40 transition-colors group">
+          <div class="w-12 h-12 rounded-2xl bg-gold/20 flex items-center justify-center mx-auto mb-4 group-hover:bg-gold/30 transition-colors">
+            <i class="fas fa-award text-gold text-xl"></i>
+          </div>
+          <div class="text-4xl font-700 text-gold font-serif-kr" data-count-to="12" data-suffix="년">0</div>
+          <div class="text-white/50 text-xs mt-2 leading-tight">전문 경력</div>
+        </div>
+        <div class="text-center bg-white/5 border border-white/10 rounded-2xl p-7 hover:border-gold/40 transition-colors group">
+          <div class="w-12 h-12 rounded-2xl bg-gold/20 flex items-center justify-center mx-auto mb-4 group-hover:bg-gold/30 transition-colors">
+            <i class="fas fa-star text-gold text-xl"></i>
+          </div>
+          <div class="text-4xl font-700 text-gold font-serif-kr" data-count-to="4.97" data-decimals="2">0</div>
+          <div class="text-white/50 text-xs mt-2 leading-tight">평균 별점</div>
+        </div>
+        <div class="text-center bg-white/5 border border-white/10 rounded-2xl p-7 hover:border-gold/40 transition-colors group">
+          <div class="w-12 h-12 rounded-2xl bg-gold/20 flex items-center justify-center mx-auto mb-4 group-hover:bg-gold/30 transition-colors">
+            <i class="fas fa-rotate text-gold text-xl"></i>
+          </div>
+          <div class="text-4xl font-700 text-gold font-serif-kr" data-count-to="62" data-suffix="%">0</div>
+          <div class="text-white/50 text-xs mt-2 leading-tight">재방문율</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA 배너 -->
+  <div class="relative bg-charcoal py-20 px-4 overflow-hidden">
+    <!-- 배경 패턴 -->
+    <div class="absolute inset-0 opacity-5" style="background-image:radial-gradient(circle at 25% 50%, #C5A47E 0%, transparent 50%), radial-gradient(circle at 75% 50%, #C5A47E 0%, transparent 50%);"></div>
+    <div class="relative z-10 max-w-3xl mx-auto text-center">
+      <span class="inline-block bg-gold/20 border border-gold/40 text-gold text-xs font-700 px-5 py-1.5 rounded-full mb-6 tracking-widest uppercase">Limited Availability</span>
+      <h2 class="font-serif-kr font-700 text-3xl sm:text-4xl text-white mb-4">
+        가장 빛나는 날을<br>함께 기록해 드리겠습니다
+      </h2>
+      <p class="text-white/55 text-sm mb-3">평균 응답 시간 <strong class="text-gold">2시간 이내</strong></p>
+      <p class="text-white/40 text-xs mb-10">※ 예식일 기준 선착순 예약 마감 · 인기 날짜는 조기 마감될 수 있습니다</p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <button onclick="navigateTo('contact')"
+                class="bg-gold hover:bg-gold-dark text-white font-700 px-9 py-4 rounded-full shadow-xl shadow-gold/30 transition-all text-base">
+          <i class="fas fa-calendar-check mr-2"></i>상담 예약하기
+        </button>
+        <a href="https://open.kakao.com" target="_blank" rel="noopener"
+           class="flex items-center justify-center gap-2 bg-[#FEE500] hover:bg-yellow-400 text-[#3C1E1E] font-700 px-9 py-4 rounded-full shadow-lg transition-all text-base">
+          <i class="fas fa-comment"></i>카카오톡 바로 상담
+        </a>
+      </div>
+      <!-- 신뢰 지표 -->
+      <div class="flex flex-wrap justify-center gap-6 mt-12 text-white/40 text-xs">
+        <span><i class="fas fa-lock mr-1 text-gold/60"></i>개인정보 안전 보호</span>
+        <span><i class="fas fa-shield-halved mr-1 text-gold/60"></i>계약금 없이 상담 가능</span>
+        <span><i class="fas fa-rotate-left mr-1 text-gold/60"></i>일정 변경 자유롭게</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     GALLERY PAGE
+================================================================ -->
+<section id="page-gallery" class="page">
+  <!-- Hero -->
+  <div class="relative bg-charcoal py-20 px-4 overflow-hidden">
+    <div class="absolute inset-0 opacity-20">
+      <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=1920&q=80&fm=webp" class="w-full h-full object-cover" alt="">
+    </div>
+    <div class="relative z-10 max-w-4xl mx-auto text-center">
+      <h1 class="font-serif-kr font-700 text-4xl sm:text-5xl text-white mb-4">베뉴별 본식스냅 포트폴리오</h1>
+      <p class="text-white/60 text-base mb-8">10개 프리미엄 베뉴 · 실제 촬영 작품</p>
+      <div class="relative max-w-md mx-auto">
+        <input type="text" id="gallery-search" placeholder="베뉴명 또는 스타일 검색..."
+          class="w-full bg-white/10 border border-white/30 text-white placeholder-white/40 rounded-full px-6 py-3 pr-12 focus:outline-none focus:border-gold"
+          oninput="renderGallery()">
+        <i class="fas fa-search absolute right-5 top-1/2 -translate-y-1/2 text-white/40"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       FILTER BAR v2 — sticky, overflow-safe, fully responsive
+       Desktop ≥768px : 3 compact dropdowns + chip row + sort
+       Mobile  <768px : "필터" button → bottom sheet
+       All IDs/functions match the JS implementation exactly.
+       ══════════════════════════════════════════════════════ -->
+  <div id="filter-bar" role="search" aria-label="포트폴리오 필터">
+    <div id="filter-bar-inner">
+
+      <!-- ── DESKTOP (≥768px, shown via CSS @media) ── -->
+      <div id="fd-desktop">
+
+        <!-- Venue dropdown -->
+        <div class="fd-wrap" id="dd-venue">
+          <button class="fd-trigger" id="dd-venue-btn"
+                  aria-haspopup="listbox" aria-expanded="false"
+                  onclick="toggleDropdown('venue')" aria-label="베뉴 필터">
+            <i class="fas fa-building" style="font-size:11px;color:#C5A47E;"></i>
+            <span id="dd-venue-label">베뉴</span>
+            <i class="fas fa-chevron-down fd-caret"></i>
+          </button>
+          <div class="fd-panel" id="dd-venue-panel" role="listbox" aria-label="베뉴 선택">
+            <div class="fd-option sel" role="option" tabindex="0" data-group="venue" data-val="all"
+                 onclick="pickFilter('venue','all')" onkeydown="optionKey(event,'venue','all')">
+              <span class="fd-dot"><span class="fd-dot-inner"></span></span>전체
+            </div>
+            <div class="fd-option" role="option" tabindex="0" data-group="venue" data-val="신라호텔"
+                 onclick="pickFilter('venue','신라호텔')" onkeydown="optionKey(event,'venue','신라호텔')">
+              <span class="fd-dot"></span>신라호텔
+            </div>
+            <div class="fd-option" role="option" tabindex="0" data-group="venue" data-val="그랜드하얏트"
+                 onclick="pickFilter('venue','그랜드하얏트')" onkeydown="optionKey(event,'venue','그랜드하얏트')">
+              <span class="fd-dot"></span>그랜드하얏트
+            </div>
+            <div class="fd-option" role="option" tabindex="0" data-group="venue" data-val="롯데호텔"
+                 onclick="pickFilter('venue','롯데호텔')" onkeydown="optionKey(event,'venue','롯데호텔')">
+              <span class="fd-dot"></span>롯데호텔
+            </div>
+            <div class="fd-option" role="option" tabindex="0" data-group="venue" data-val="파크하얏트"
+                 onclick="pickFilter('venue','파크하얏트')" onkeydown="optionKey(event,'venue','파크하얏트')">
+              <span class="fd-dot"></span>파크하얏트
+            </div>
+            <div class="fd-option" role="option" tabindex="0" data-group="venue" data-val="이라운지"
+                 onclick="pickFilter('venue','이라운지')" onkeydown="optionKey(event,'venue','이라운지')">
+              <span class="fd-dot"></span>이라운지
+            </div>
+            <div class="fd-option" role="option" tabindex="0" data-group="venue" data-val="트라디노이"
+                 onclick="pickFilter('venue','트라디노이')" onkeydown="optionKey(event,'venue','트라디노이')">
+              <span class="fd-dot"></span>트라디노이
+            </div>
+            <div class="fd-option" role="option" tabindex="0" data-group="venue" data-val="소피텔앰배서더"
+                 onclick="pickFilter('venue','소피텔앰배서더')" onkeydown="optionKey(event,'venue','소피텔앰배서더')">
+              <span class="fd-dot"></span>소피텔앰배서더
+            </div>
+            <div class="fd-option" role="option" tabindex="0" data-group="venue" data-val="웨스틴조선"
+                 onclick="pickFilter('venue','웨스틴조선')" onkeydown="optionKey(event,'venue','웨스틴조선')">
+              <span class="fd-dot"></span>웨스틴조선
+            </div>
+            <div class="fd-option" role="option" tabindex="0" data-group="venue" data-val="JW메리어트"
+                 onclick="pickFilter('venue','JW메리어트')" onkeydown="optionKey(event,'venue','JW메리어트')">
+              <span class="fd-dot"></span>JW메리어트
+            </div>
+            <div class="fd-option" role="option" tabindex="0" data-group="venue" data-val="반얀트리"
+                 onclick="pickFilter('venue','반얀트리')" onkeydown="optionKey(event,'venue','반얀트리')">
+              <span class="fd-dot"></span>반얀트리
+            </div>
+          </div>
+        </div><!-- /dd-venue -->
+
+        <!-- Style dropdown -->
+        <div class="fd-wrap" id="dd-style">
+          <button class="fd-trigger" id="dd-style-btn"
+                  aria-haspopup="listbox" aria-expanded="false"
+                  onclick="toggleDropdown('style')" aria-label="스타일 필터">
+            <i class="fas fa-palette" style="font-size:11px;color:#C5A47E;"></i>
+            <span id="dd-style-label">스타일</span>
+            <i class="fas fa-chevron-down fd-caret"></i>
+          </button>
+          <div class="fd-panel" id="dd-style-panel" role="listbox" aria-label="스타일 선택">
+            <div class="fd-option sel" role="option" tabindex="0" data-group="style" data-val="all"
+                 onclick="pickFilter('style','all')" onkeydown="optionKey(event,'style','all')">
+              <span class="fd-dot"><span class="fd-dot-inner"></span></span>전체
+            </div>
+            <div class="fd-option" role="option" tabindex="0" data-group="style" data-val="클래식"
+                 onclick="pickFilter('style','클래식')" onkeydown="optionKey(event,'style','클래식')">
+              <span class="fd-dot"></span>클래식
+            </div>
+            <div class="fd-option" role="option" tabindex="0" data-group="style" data-val="모던"
+                 onclick="pickFilter('style','모던')" onkeydown="optionKey(event,'style','모던')">
+              <span class="fd-dot"></span>모던
+            </div>
+            <div class="fd-option" role="option" tabindex="0" data-group="style" data-val="내추럴"
+                 onclick="pickFilter('style','내추럴')" onkeydown="optionKey(event,'style','내추럴')">
+              <span class="fd-dot"></span>내추럴
+            </div>
+            <div class="fd-option" role="option" tabindex="0" data-group="style" data-val="빈티지"
+                 onclick="pickFilter('style','빈티지')" onkeydown="optionKey(event,'style','빈티지')">
+              <span class="fd-dot"></span>빈티지
+            </div>
+          </div>
+        </div><!-- /dd-style -->
+
+        <!-- Brightness dropdown -->
+        <div class="fd-wrap" id="dd-light">
+          <button class="fd-trigger" id="dd-light-btn"
+                  aria-haspopup="listbox" aria-expanded="false"
+                  onclick="toggleDropdown('light')" aria-label="홀 밝기 필터">
+            <i class="fas fa-sun" style="font-size:11px;color:#C5A47E;"></i>
+            <span id="dd-light-label">홀 밝기</span>
+            <i class="fas fa-chevron-down fd-caret"></i>
+          </button>
+          <div class="fd-panel" id="dd-light-panel" role="listbox" aria-label="홀 밝기 선택">
+            <div class="fd-option sel" role="option" tabindex="0" data-group="light" data-val="all"
+                 onclick="pickFilter('light','all')" onkeydown="optionKey(event,'light','all')">
+              <span class="fd-dot"><span class="fd-dot-inner"></span></span>전체
+            </div>
+            <div class="fd-option" role="option" tabindex="0" data-group="light" data-val="밝음"
+                 onclick="pickFilter('light','밝음')" onkeydown="optionKey(event,'light','밝음')">
+              <span class="fd-dot"></span>밝음
+            </div>
+            <div class="fd-option" role="option" tabindex="0" data-group="light" data-val="자연광"
+                 onclick="pickFilter('light','자연광')" onkeydown="optionKey(event,'light','자연광')">
+              <span class="fd-dot"></span>자연광
+            </div>
+            <div class="fd-option" role="option" tabindex="0" data-group="light" data-val="어두움"
+                 onclick="pickFilter('light','어두움')" onkeydown="optionKey(event,'light','어두움')">
+              <span class="fd-dot"></span>어두움
+            </div>
+          </div>
+        </div><!-- /dd-light -->
+
+        <!-- Separator -->
+        <div class="fd-sep" aria-hidden="true"></div>
+
+        <!-- Sort -->
+        <div class="fd-sort-wrap">
+          <i class="fas fa-arrow-up-wide-short" style="color:#9CA3AF;font-size:11px;margin-right:6px;pointer-events:none;"></i>
+          <select class="fd-sort" id="fd-sort-desk" onchange="sortMode=this.value;renderGallery()" aria-label="정렬 기준">
+            <option value="popular">인기순</option>
+            <option value="newest">최신순</option>
+          </select>
+          <i class="fas fa-chevron-down fd-sort-icon" style="position:absolute;right:0;font-size:8px;color:#9CA3AF;pointer-events:none;"></i>
+        </div>
+
+        <!-- Active chip row (takes remaining space) -->
+        <div id="chip-row" aria-live="polite" aria-label="활성 필터"></div>
+
+        <!-- Reset button (shown via JS when any filter active) -->
+        <button id="reset-all-btn" onclick="resetFilters()" aria-label="모든 필터 초기화">
+          <i class="fas fa-rotate-left" style="font-size:10px;"></i>초기화
+        </button>
+
+      </div><!-- /fd-desktop -->
+
+      <!-- ── MOBILE (<768px, shown via CSS @media) ── -->
+      <div id="fd-mobile">
+
+        <!-- Filter open button -->
+        <button class="mob-fd-btn" id="mob-fd-btn"
+                onclick="openMobFilter()"
+                aria-haspopup="dialog"
+                aria-controls="mob-filter-sheet"
+                aria-label="필터 열기">
+          <i class="fas fa-sliders" style="font-size:13px;"></i>
+          <span>필터</span>
+          <span id="mob-filter-badge" class="mob-fd-count hidden"></span>
+        </button>
+
+        <!-- Mini chip row -->
+        <div id="mob-active-chips" aria-live="polite"
+             style="display:flex;align-items:center;gap:5px;flex:1;min-width:0;overflow:hidden;"></div>
+
+        <!-- Mobile sort -->
+        <div class="fd-sort-wrap" style="margin-left:auto;flex-shrink:0;">
+          <i class="fas fa-arrow-up-wide-short" style="color:#9CA3AF;font-size:10px;margin-right:4px;pointer-events:none;"></i>
+          <select class="fd-sort" id="fd-sort-mob" onchange="sortMode=this.value;renderGallery()" aria-label="정렬 기준">
+            <option value="popular">인기순</option>
+            <option value="newest">최신순</option>
+          </select>
+          <i class="fas fa-chevron-down fd-sort-icon" style="position:absolute;right:0;font-size:8px;color:#9CA3AF;pointer-events:none;"></i>
+        </div>
+
+      </div><!-- /fd-mobile -->
+
+    </div><!-- /filter-bar-inner -->
+  </div><!-- /filter-bar -->
+
+  <!-- ══════════════════════════════════════════════════════
+       MOBILE BOTTOM SHEET
+       id="mob-filter-sheet" — matches openMobFilter() / closeMobFilter()
+       ══════════════════════════════════════════════════════ -->
+  <div id="mob-filter-sheet" role="dialog" aria-modal="true" aria-label="포트폴리오 필터"
+       style="position:fixed;inset:0;z-index:600;pointer-events:none;visibility:hidden;">
+    <!-- backdrop -->
+    <div id="mob-filter-backdrop" onclick="closeMobFilter()"
+         style="position:absolute;inset:0;background:rgba(0,0,0,0);transition:background .28s ease;"></div>
+    <!-- drawer -->
+    <div id="mob-filter-drawer" tabindex="-1"
+         style="position:absolute;bottom:0;left:0;right:0;
+                background:#fff;border-radius:20px 20px 0 0;
+                transform:translateY(100%);
+                transition:transform .3s cubic-bezier(.35,1,.4,1);
+                max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+                padding-bottom:max(env(safe-area-inset-bottom,0px),20px);">
+
+      <!-- Handle -->
+      <div class="mob-handle"></div>
+
+      <!-- Header -->
+      <div style="display:flex;align-items:center;justify-content:space-between;
+                  padding:14px 20px 12px;border-bottom:1px solid #F0EDE8;">
+        <h3 class="font-serif-kr" style="font-size:17px;font-weight:700;margin:0;color:#2C2C2C;">
+          <i class="fas fa-sliders" style="color:#C5A47E;margin-right:8px;font-size:14px;"></i>포트폴리오 필터
+        </h3>
+        <button onclick="closeMobFilter()"
+                style="width:36px;height:36px;border-radius:50%;background:#F4F5F7;
+                       border:none;cursor:pointer;display:flex;align-items:center;
+                       justify-content:center;color:#4B5563;font-size:14px;
+                       transition:background .15s;"
+                aria-label="필터 닫기"
+                onmouseover="this.style.background='#E5E7EB'"
+                onmouseout="this.style.background='#F4F5F7'">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Filter groups -->
+      <div style="padding:20px;display:flex;flex-direction:column;gap:22px;">
+
+        <!-- Venue -->
+        <section aria-label="베뉴 필터">
+          <p class="mob-group-label"><i class="fas fa-building"></i>베뉴</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button class="mob-opt sel" data-mob-group="venue" data-mob-val="all"
+                    onclick="mobPick('venue','all',this)">전체</button>
+            <button class="mob-opt" data-mob-group="venue" data-mob-val="신라호텔"
+                    onclick="mobPick('venue','신라호텔',this)">신라호텔</button>
+            <button class="mob-opt" data-mob-group="venue" data-mob-val="그랜드하얏트"
+                    onclick="mobPick('venue','그랜드하얏트',this)">그랜드하얏트</button>
+            <button class="mob-opt" data-mob-group="venue" data-mob-val="롯데호텔"
+                    onclick="mobPick('venue','롯데호텔',this)">롯데호텔</button>
+            <button class="mob-opt" data-mob-group="venue" data-mob-val="파크하얏트"
+                    onclick="mobPick('venue','파크하얏트',this)">파크하얏트</button>
+            <button class="mob-opt" data-mob-group="venue" data-mob-val="이라운지"
+                    onclick="mobPick('venue','이라운지',this)">이라운지</button>
+            <button class="mob-opt" data-mob-group="venue" data-mob-val="트라디노이"
+                    onclick="mobPick('venue','트라디노이',this)">트라디노이</button>
+            <button class="mob-opt" data-mob-group="venue" data-mob-val="소피텔앰배서더"
+                    onclick="mobPick('venue','소피텔앰배서더',this)">소피텔앰배서더</button>
+            <button class="mob-opt" data-mob-group="venue" data-mob-val="웨스틴조선"
+                    onclick="mobPick('venue','웨스틴조선',this)">웨스틴조선</button>
+            <button class="mob-opt" data-mob-group="venue" data-mob-val="JW메리어트"
+                    onclick="mobPick('venue','JW메리어트',this)">JW메리어트</button>
+            <button class="mob-opt" data-mob-group="venue" data-mob-val="반얀트리"
+                    onclick="mobPick('venue','반얀트리',this)">반얀트리</button>
+          </div>
+        </section>
+
+        <!-- Style -->
+        <section aria-label="스타일 필터">
+          <p class="mob-group-label"><i class="fas fa-palette"></i>스타일</p>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+            <button class="mob-opt sel" data-mob-group="style" data-mob-val="all"
+                    onclick="mobPick('style','all',this)">전체</button>
+            <button class="mob-opt" data-mob-group="style" data-mob-val="클래식"
+                    onclick="mobPick('style','클래식',this)">클래식</button>
+            <button class="mob-opt" data-mob-group="style" data-mob-val="모던"
+                    onclick="mobPick('style','모던',this)">모던</button>
+            <button class="mob-opt" data-mob-group="style" data-mob-val="내추럴"
+                    onclick="mobPick('style','내추럴',this)">내추럴</button>
+            <button class="mob-opt" data-mob-group="style" data-mob-val="빈티지"
+                    onclick="mobPick('style','빈티지',this)">빈티지</button>
+          </div>
+        </section>
+
+        <!-- Brightness -->
+        <section aria-label="홀 밝기 필터">
+          <p class="mob-group-label"><i class="fas fa-sun"></i>홀 밝기</p>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+            <button class="mob-opt sel" data-mob-group="light" data-mob-val="all"
+                    onclick="mobPick('light','all',this)">전체</button>
+            <button class="mob-opt" data-mob-group="light" data-mob-val="밝음"
+                    onclick="mobPick('light','밝음',this)">밝음</button>
+            <button class="mob-opt" data-mob-group="light" data-mob-val="자연광"
+                    onclick="mobPick('light','자연광',this)">자연광</button>
+            <button class="mob-opt" data-mob-group="light" data-mob-val="어두움"
+                    onclick="mobPick('light','어두움',this)">어두움</button>
+          </div>
+        </section>
+
+      </div><!-- /filter groups -->
+
+      <!-- Action buttons -->
+      <div style="padding:12px 20px 20px;display:flex;gap:10px;border-top:1px solid #F0EDE8;">
+        <button onclick="mobReset()"
+                style="flex:1;padding:14px;border-radius:14px;border:1.5px solid #E5E7EB;
+                       font-size:13px;font-weight:700;color:#6B7280;background:#fff;
+                       cursor:pointer;transition:border-color .15s,color .15s,background .15s;
+                       font-family:'Noto Sans KR',sans-serif;min-height:52px;"
+                aria-label="필터 초기화"
+                onmouseover="this.style.borderColor='#FCA5A5';this.style.color='#EF4444';this.style.background='#FFF5F5';"
+                onmouseout="this.style.borderColor='#E5E7EB';this.style.color='#6B7280';this.style.background='#fff';">
+          <i class="fas fa-rotate-left" style="margin-right:6px;"></i>초기화
+        </button>
+        <button onclick="mobApply()"
+                style="flex:2;padding:14px;border-radius:14px;border:none;
+                       font-size:13px;font-weight:700;color:#fff;background:#C5A47E;
+                       cursor:pointer;transition:background .15s;
+                       font-family:'Noto Sans KR',sans-serif;
+                       box-shadow:0 4px 14px rgba(197,164,126,.38);min-height:52px;"
+                aria-label="필터 적용"
+                onmouseover="this.style.background='#A8855A';"
+                onmouseout="this.style.background='#C5A47E';">
+          <i class="fas fa-check" style="margin-right:6px;"></i>적용하기
+        </button>
+      </div>
+
+    </div><!-- /mob-filter-drawer -->
+  </div><!-- /mob-filter-sheet -->
+
+  <!-- Gallery Grid -->
+  <div class="bg-white py-10 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div id="gallery-count" class="text-xs text-graytext mb-5 font-500"></div>
+      <div id="gallery-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="gallery-empty" class="hidden text-center py-24">
+        <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-5">
+          <i class="fas fa-magnifying-glass text-2xl text-gray-300"></i>
+        </div>
+        <p class="font-700 text-base text-charcoal mb-1">검색 결과가 없습니다</p>
+        <p class="text-sm text-graytext mb-5">다른 필터 조건을 시도해 보세요</p>
+        <button onclick="resetFilters()" class="inline-flex items-center gap-2 bg-gold/10 hover:bg-gold/20 text-gold font-700 px-6 py-2.5 rounded-full text-sm transition-colors">
+          <i class="fas fa-rotate-left"></i>필터 초기화
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     PRICING PAGE
+================================================================ -->
+<section id="page-pricing" class="page pb-20">
+  <!-- Hero -->
+  <div class="bg-ivory py-16 px-4 text-center border-b border-gold/20">
+    <span class="text-gold text-xs font-700 tracking-widest uppercase">Transparent Pricing</span>
+    <h1 class="font-serif-kr font-700 text-4xl sm:text-5xl mt-3 mb-4">숨김 없는 정찰제 패키지</h1>
+    <p class="text-graytext text-sm mb-6">처음부터 끝까지 투명하게 · 추가 비용 없음</p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <span class="bg-gold/10 text-gold text-xs font-600 px-4 py-2 rounded-full border border-gold/20">✅ 숨겨진 추가 비용 없음</span>
+      <span class="bg-gold/10 text-gold text-xs font-600 px-4 py-2 rounded-full border border-gold/20">✅ 계약 전 견적서 무료 발송</span>
+      <span class="bg-gold/10 text-gold text-xs font-600 px-4 py-2 rounded-full border border-gold/20">✅ 취소 정책 명확 안내</span>
+      <span class="bg-gold/10 text-gold text-xs font-600 px-4 py-2 rounded-full border border-gold/20">✅ VAT 별도 표기</span>
+    </div>
+  </div>
+
+  <!-- 패키지 카드 -->
+  <div class="bg-white py-16 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Classic -->
+        <div class="pkg-card border-2 border-gray-100 rounded-3xl p-8">
+          <div class="text-5xl mb-4">🕊️</div>
+          <h3 class="font-serif-kr font-700 text-2xl mb-1">Classic</h3>
+          <p class="text-graytext text-sm mb-5">합리적인 가격의 본식스냅 기본</p>
+          <div class="text-4xl font-700 text-charcoal mb-1">₩150<span class="text-xl">만원~</span></div>
+          <p class="text-graytext text-xs mb-2">VAT 별도 · 베뉴·지역별 차이 있음</p>
+          <div class="bg-ivory rounded-xl p-3 mb-6 text-xs text-graytext">📌 신라호텔·그랜드하얏트 등 시내 주요 베뉴 기준 <strong>₩180만원~</strong></div>
+          <ul class="space-y-3 mb-8 text-sm">
+            <li class="flex gap-3 items-start"><i class="fas fa-check-circle text-gold mt-0.5 shrink-0"></i><span>본식 촬영 <strong>4시간</strong> (거둥 포함)</span></li>
+            <li class="flex gap-3 items-start"><i class="fas fa-check-circle text-gold mt-0.5 shrink-0"></i><span>보정 완성컷 <strong>130장</strong></span></li>
+            <li class="flex gap-3 items-start"><i class="fas fa-check-circle text-gold mt-0.5 shrink-0"></i><span>원본 파일 전체 제공 (JPG)</span></li>
+            <li class="flex gap-3 items-start"><i class="fas fa-check-circle text-gold mt-0.5 shrink-0"></i><span>온라인 갤러리 3년 보관</span></li>
+            <li class="flex gap-3 items-start"><i class="fas fa-check-circle text-gold mt-0.5 shrink-0"></i><span>사전 미팅 1회 (온/오프라인)</span></li>
+            <li class="flex gap-3 items-start text-gray-300"><i class="fas fa-times-circle mt-0.5 shrink-0"></i><span>세컨슈터</span></li>
+            <li class="flex gap-3 items-start text-gray-300"><i class="fas fa-times-circle mt-0.5 shrink-0"></i><span>하이라이트 영상</span></li>
+            <li class="flex gap-3 items-start text-gray-300"><i class="fas fa-times-circle mt-0.5 shrink-0"></i><span>웨딩 앨범</span></li>
+          </ul>
+          <button onclick="navigateTo('contact')" class="w-full border-2 border-gold text-gold font-700 py-3.5 rounded-2xl hover:bg-gold hover:text-white transition-all">이 패키지로 상담</button>
+        </div>
+        <!-- Premium -->
+        <div class="pkg-card border-2 border-gold rounded-3xl p-8 relative shadow-xl shadow-gold/15">
+          <div class="absolute -top-4 left-1/2 -translate-x-1/2"><span class="bg-gold text-white text-xs font-700 px-5 py-2 rounded-full shadow whitespace-nowrap">⭐ BEST SELLER – 60% 선택</span></div>
+          <div class="text-5xl mb-4">💍</div>
+          <h3 class="font-serif-kr font-700 text-2xl mb-1">Premium</h3>
+          <p class="text-graytext text-sm mb-5">가장 많이 선택하는 완성형 패키지</p>
+          <div class="text-4xl font-700 text-gold mb-1">₩230<span class="text-xl">만원~</span></div>
+          <p class="text-graytext text-xs mb-2">VAT 별도 · 베뉴·지역별 차이 있음</p>
+          <div class="bg-gold/10 rounded-xl p-3 mb-6 text-xs text-gold border border-gold/20">📌 신라호텔·롯데호텔 등 시내 베뉴 기준 <strong>₩270만원~</strong></div>
+          <ul class="space-y-3 mb-8 text-sm">
+            <li class="flex gap-3 items-start"><i class="fas fa-check-circle text-gold mt-0.5 shrink-0"></i><span>본식 촬영 <strong>6시간</strong> (거둥 포함)</span></li>
+            <li class="flex gap-3 items-start"><i class="fas fa-check-circle text-gold mt-0.5 shrink-0"></i><span>보정 완성컷 <strong>200장</strong></span></li>
+            <li class="flex gap-3 items-start"><i class="fas fa-check-circle text-gold mt-0.5 shrink-0"></i><span>원본 파일 전체 제공 (JPG)</span></li>
+            <li class="flex gap-3 items-start"><i class="fas fa-check-circle text-gold mt-0.5 shrink-0"></i><span>온라인 갤러리 5년 보관</span></li>
+            <li class="flex gap-3 items-start"><i class="fas fa-check-circle text-gold mt-0.5 shrink-0"></i><span>사전 미팅 2회 + 베뉴 현장 답사</span></li>
+            <li class="flex gap-3 items-start"><i class="fas fa-check-circle text-gold mt-0.5 shrink-0"></i><span><strong>세컨슈터 포함</strong> (2인 작가)</span></li>
+            <li class="flex gap-3 items-start"><i class="fas fa-check-circle text-gold mt-0.5 shrink-0"></i><span><strong>스탠다드 앨범 1권</strong> (30p)</span></li>
+            <li class="flex gap-3 items-start text-gray-300"><i class="fas fa-times-circle mt-0.5 shrink-0"></i><span>하이라이트 영상</span></li>
+          </ul>
+          <button onclick="navigateTo('contact')" class="w-full bg-gold text-white font-700 py-3.5 rounded-2xl hover:bg-gold-dark transition-all shadow-lg">이 패키지로 상담</button>
+        </div>
+        <!-- Signature -->
+        <div class="pkg-card border-2 border-charcoal rounded-3xl p-8 relative bg-charcoal text-white">
+          <div class="absolute -top-4 left-1/2 -translate-x-1/2"><span class="bg-charcoal text-gold text-xs font-700 px-5 py-2 rounded-full border border-gold/40 whitespace-nowrap">👑 PREMIUM FULL</span></div>
+          <div class="text-5xl mb-4">✨</div>
+          <h3 class="font-serif-kr font-700 text-2xl mb-1">Signature</h3>
+          <p class="text-white/55 text-sm mb-5">완벽한 하루를 담는 풀패키지</p>
+          <div class="text-4xl font-700 text-gold mb-1">₩380<span class="text-xl">만원~</span></div>
+          <p class="text-white/40 text-xs mb-2">VAT 별도 · 베뉴·지역별 차이 있음</p>
+          <div class="bg-gold/10 rounded-xl p-3 mb-6 text-xs text-gold border border-gold/20">📌 신라호텔·파크하얏트 기준 <strong>₩430만원~</strong></div>
+          <ul class="space-y-3 mb-8 text-sm">
+            <li class="flex gap-3 items-start"><i class="fas fa-check-circle text-gold mt-0.5 shrink-0"></i><span>데이플랜 촬영 <strong>8시간+</strong> (리셉션 포함)</span></li>
+            <li class="flex gap-3 items-start"><i class="fas fa-check-circle text-gold mt-0.5 shrink-0"></i><span>보정 완성컷 <strong>280장</strong></span></li>
+            <li class="flex gap-3 items-start"><i class="fas fa-check-circle text-gold mt-0.5 shrink-0"></i><span>원본 파일 전체 제공 (JPG+RAW)</span></li>
+            <li class="flex gap-3 items-start"><i class="fas fa-check-circle text-gold mt-0.5 shrink-0"></i><span>온라인 갤러리 <strong>영구 보관</strong></span></li>
+            <li class="flex gap-3 items-start"><i class="fas fa-check-circle text-gold mt-0.5 shrink-0"></i><span>사전 미팅 3회 + 리허설 참관</span></li>
+            <li class="flex gap-3 items-start"><i class="fas fa-check-circle text-gold mt-0.5 shrink-0"></i><span><strong>세컨슈터 포함</strong> (2인 작가)</span></li>
+            <li class="flex gap-3 items-start"><i class="fas fa-check-circle text-gold mt-0.5 shrink-0"></i><span><strong>하이라이트 영상</strong> (3~5분)</span></li>
+            <li class="flex gap-3 items-start"><i class="fas fa-check-circle text-gold mt-0.5 shrink-0"></i><span><strong>프리미엄 앨범 2권</strong> (50p)</span></li>
+          </ul>
+          <button onclick="navigateTo('contact')" class="w-full border-2 border-gold text-gold font-700 py-3.5 rounded-2xl hover:bg-gold hover:text-white transition-all">이 패키지로 상담</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 비교표 -->
+  <div class="bg-ivory py-16 px-4">
+    <div class="max-w-5xl mx-auto">
+      <h2 class="font-serif-kr font-700 text-2xl sm:text-3xl text-center mb-10">패키지 상세 비교</h2>
+      <div class="overflow-x-auto rounded-2xl shadow-lg">
+        <table class="w-full bg-white text-sm min-w-[480px]">
+          <thead>
+            <tr class="bg-charcoal text-white">
+              <th class="text-left px-5 py-4 font-500 w-36">항목</th>
+              <th class="px-4 py-4 font-700 text-center">Classic<br><span class="text-gold text-xs font-400">₩150만원~</span></th>
+              <th class="px-4 py-4 font-700 text-center bg-gold/80">Premium<br><span class="text-white/80 text-xs font-400">₩230만원~</span></th>
+              <th class="px-4 py-4 font-700 text-center">Signature<br><span class="text-gold text-xs font-400">₩380만원~</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b border-gray-100"><td class="px-5 py-3.5 font-500 text-graytext">촬영 시간</td><td class="px-4 py-3.5 text-center">4시간</td><td class="px-4 py-3.5 text-center font-700 bg-gold/5">6시간</td><td class="px-4 py-3.5 text-center font-700">8시간+</td></tr>
+            <tr class="border-b border-gray-100 bg-gray-50/50"><td class="px-5 py-3.5 font-500 text-graytext">보정 완성컷</td><td class="px-4 py-3.5 text-center">130장</td><td class="px-4 py-3.5 text-center font-700 bg-gold/5">200장</td><td class="px-4 py-3.5 text-center font-700">280장</td></tr>
+            <tr class="border-b border-gray-100"><td class="px-5 py-3.5 font-500 text-graytext">원본 제공</td><td class="px-4 py-3.5 text-center text-xs">JPG</td><td class="px-4 py-3.5 text-center text-xs font-700 bg-gold/5">JPG</td><td class="px-4 py-3.5 text-center text-xs font-700">JPG+RAW</td></tr>
+            <tr class="border-b border-gray-100 bg-gray-50/50"><td class="px-5 py-3.5 font-500 text-graytext">세컨슈터</td><td class="px-4 py-3.5 text-center compare-no"><i class="fas fa-times-circle"></i></td><td class="px-4 py-3.5 text-center compare-yes bg-gold/5"><i class="fas fa-check-circle"></i></td><td class="px-4 py-3.5 text-center compare-yes"><i class="fas fa-check-circle"></i></td></tr>
+            <tr class="border-b border-gray-100"><td class="px-5 py-3.5 font-500 text-graytext">하이라이트 영상</td><td class="px-4 py-3.5 text-center compare-no"><i class="fas fa-times-circle"></i></td><td class="px-4 py-3.5 text-center compare-no bg-gold/5"><i class="fas fa-times-circle"></i></td><td class="px-4 py-3.5 text-center compare-yes"><i class="fas fa-check-circle"></i></td></tr>
+            <tr class="border-b border-gray-100 bg-gray-50/50"><td class="px-5 py-3.5 font-500 text-graytext">웨딩 앨범</td><td class="px-4 py-3.5 text-center compare-no"><i class="fas fa-times-circle"></i></td><td class="px-4 py-3.5 text-center bg-gold/5 font-600">1권(30p)</td><td class="px-4 py-3.5 text-center font-700">2권(50p)</td></tr>
+            <tr class="border-b border-gray-100"><td class="px-5 py-3.5 font-500 text-graytext">사전 미팅</td><td class="px-4 py-3.5 text-center">1회</td><td class="px-4 py-3.5 text-center bg-gold/5 font-600">2회+답사</td><td class="px-4 py-3.5 text-center font-700">3회+리허설</td></tr>
+            <tr class="border-b border-gray-100 bg-gray-50/50"><td class="px-5 py-3.5 font-500 text-graytext">갤러리 보관</td><td class="px-4 py-3.5 text-center">3년</td><td class="px-4 py-3.5 text-center bg-gold/5 font-600">5년</td><td class="px-4 py-3.5 text-center font-700">영구</td></tr>
+            <tr><td class="px-5 py-3.5 font-500 text-graytext">베뉴 현장 답사</td><td class="px-4 py-3.5 text-center compare-no"><i class="fas fa-times-circle"></i></td><td class="px-4 py-3.5 text-center compare-yes bg-gold/5"><i class="fas fa-check-circle"></i></td><td class="px-4 py-3.5 text-center compare-yes"><i class="fas fa-check-circle"></i></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 애드온 -->
+  <div class="bg-white py-14 px-4">
+    <div class="max-w-5xl mx-auto">
+      <h2 class="font-serif-kr font-700 text-2xl sm:text-3xl text-center mb-3">애드온 옵션</h2>
+      <p class="text-center text-graytext text-sm mb-10">모든 패키지에 자유롭게 추가 가능합니다</p>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-ivory rounded-2xl p-5 text-center border border-gold/20 hover:border-gold/60 transition-colors hover:shadow-md">
+          <div class="text-3xl mb-3">📸</div>
+          <h4 class="font-700 text-sm mb-1">세컨슈터 추가</h4>
+          <p class="text-gold font-700 text-sm">+₩35만원~</p>
+          <p class="text-graytext text-xs mt-1 leading-relaxed">2인 작가 촬영<br>Classic 패키지 전용</p>
+        </div>
+        <div class="bg-ivory rounded-2xl p-5 text-center border border-gold/20 hover:border-gold/60 transition-colors hover:shadow-md">
+          <div class="text-3xl mb-3">🎬</div>
+          <h4 class="font-700 text-sm mb-1">하이라이트 영상</h4>
+          <p class="text-gold font-700 text-sm">+₩60만원~</p>
+          <p class="text-graytext text-xs mt-1 leading-relaxed">3~5분 편집 영상<br>온라인 링크 제공</p>
+        </div>
+        <div class="bg-ivory rounded-2xl p-5 text-center border border-gold/20 hover:border-gold/60 transition-colors hover:shadow-md">
+          <div class="text-3xl mb-3">🚁</div>
+          <h4 class="font-700 text-sm mb-1">드론 촬영</h4>
+          <p class="text-gold font-700 text-sm">+₩45만원~</p>
+          <p class="text-graytext text-xs mt-1 leading-relaxed">야외 가능 베뉴 한정<br>허가 포함</p>
+        </div>
+        <div class="bg-ivory rounded-2xl p-5 text-center border border-gold/20 hover:border-gold/60 transition-colors hover:shadow-md">
+          <div class="text-3xl mb-3">📖</div>
+          <h4 class="font-700 text-sm mb-1">추가 앨범</h4>
+          <p class="text-gold font-700 text-sm">+₩25만원~</p>
+          <p class="text-graytext text-xs mt-1 leading-relaxed">스탠다드 30p 기준<br>커버 맞춤 제작</p>
+        </div>
+      </div>
+      <p class="text-center text-xs text-graytext mt-6">※ 모든 가격은 VAT 별도이며, 예식장 위치·이동거리에 따라 추가 출장비가 발생할 수 있습니다.</p>
+    </div>
+  </div>
+
+  <!-- 스티키 바 -->
+  <div class="sticky-pricing-bar">
+    <span class="text-white/60 text-xs hidden sm:block">Classic ₩150만~ · Premium ₩230만~ · Signature ₩380만~</span>
+    <button onclick="navigateTo('contact')" class="flex items-center gap-2 bg-gold text-white font-700 px-6 py-2.5 rounded-full hover:bg-gold-dark text-sm shadow-lg"><i class="fas fa-calendar-check"></i>상담 예약</button>
+    <a href="https://open.kakao.com" target="_blank" rel="noopener" class="flex items-center gap-2 bg-yellow-400 text-yellow-900 font-700 px-6 py-2.5 rounded-full hover:bg-yellow-500 text-sm shadow-lg"><i class="fas fa-comment"></i>카카오 문의</a>
+  </div>
+</section>
+
+<!-- ================================================================
+     CONTACT PAGE
+================================================================ -->
+<section id="page-contact" class="page">
+  <!-- Hero -->
+  <div class="bg-ivory py-14 px-4 text-center border-b border-gold/20">
+    <span class="text-gold text-xs font-700 tracking-widest uppercase">Consultation</span>
+    <h1 class="font-serif-kr font-700 text-4xl sm:text-5xl mt-3 mb-3">3분이면 상담 신청 완료</h1>
+    <p class="text-graytext text-sm">평균 응답 2시간 이내 · 무료 견적서 즉시 발송</p>
+    <div class="flex flex-wrap justify-center gap-5 mt-5 text-sm text-graytext">
+      <span><i class="fas fa-check text-gold mr-1"></i>무료 상담</span>
+      <span><i class="fas fa-check text-gold mr-1"></i>24시간 내 회신</span>
+      <span><i class="fas fa-check text-gold mr-1"></i>견적서 무료 발송</span>
+      <span><i class="fas fa-check text-gold mr-1"></i>부담 없이 문의</span>
+    </div>
+  </div>
+
+  <!-- EmailJS 설정 안내 배너 (관리자용 - 실제 키 입력 후 제거) -->
+  <div id="emailjs-guide" class="mx-4 mt-6 max-w-4xl mx-auto p-4 rounded-xl text-sm">
+    <div class="max-w-4xl mx-auto">
+      <strong>⚙️ EmailJS 설정 안내 (관리자용)</strong> —
+      이메일 알림을 받으려면 아래 단계를 완료하세요:
+      <ol class="mt-2 ml-4 list-decimal space-y-1 text-xs">
+        <li><a href="https://www.emailjs.com" target="_blank" class="underline font-600">emailjs.com</a> 가입 → 이메일 서비스 연결 (Gmail/Naver 등)</li>
+        <li>Email Template 생성 (변수: client_name, client_phone, wedding_date, venue, service_type, package_type, budget, memo)</li>
+        <li>페이지 하단 JS에서 <code class="bg-yellow-200 px-1 rounded">EMAILJS_CONFIG</code>의 serviceId, templateId, publicKey 값을 교체</li>
+        <li>설정 완료 후 이 안내 배너 제거 가능</li>
+      </ol>
+      <button onclick="this.closest('#emailjs-guide').style.display='none'" class="mt-2 text-xs underline opacity-70 hover:opacity-100">이 안내 숨기기</button>
+    </div>
+  </div>
+
+  <!-- 폼 + 사이드바 -->
+  <div class="bg-white py-12 px-4">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-10">
+      <!-- Form -->
+      <div class="lg:col-span-2">
+        <h2 class="font-serif-kr font-700 text-2xl mb-6">상담 신청서</h2>
+        <form id="contact-form" onsubmit="submitForm(event)" class="space-y-5" novalidate>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label class="block text-sm font-700 mb-2">이름 <span class="text-red-500">*</span></label>
+              <input type="text" name="name" required placeholder="홍길동" class="form-input w-full border border-gray-200 rounded-xl px-4 py-3 text-sm">
+            </div>
+            <div>
+              <label class="block text-sm font-700 mb-2">연락처 <span class="text-red-500">*</span></label>
+              <input type="tel" name="phone" required placeholder="010-1234-5678" class="form-input w-full border border-gray-200 rounded-xl px-4 py-3 text-sm">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-700 mb-2">이메일 <span class="text-gray-400 text-xs font-400">(알림 수신용, 선택)</span></label>
+            <input type="email" name="email" placeholder="example@email.com" class="form-input w-full border border-gray-200 rounded-xl px-4 py-3 text-sm">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label class="block text-sm font-700 mb-2">예식일 <span class="text-red-500">*</span></label>
+              <input type="date" name="wedding_date" required
+                id="wedding-date-input"
+                class="form-input w-full border border-gray-200 rounded-xl px-4 py-3 text-sm">
+            </div>
+            <div>
+              <label class="block text-sm font-700 mb-2">예식장/베뉴</label>
+              <input type="text" name="venue" placeholder="예: 신라호텔, 그랜드하얏트" class="form-input w-full border border-gray-200 rounded-xl px-4 py-3 text-sm" list="venue-list">
+              <datalist id="venue-list">
+                <option value="신라호텔"><option value="그랜드하얏트"><option value="롯데호텔">
+                <option value="파크하얏트"><option value="이라운지"><option value="트라디노이">
+                <option value="소피텔앰배서더"><option value="웨스틴조선"><option value="JW메리어트">
+                <option value="반얀트리"><option value="미정">
+              </datalist>
+            </div>
+          </div>
+          <!-- 촬영 종류 -->
+          <div>
+            <label class="block text-sm font-700 mb-2">촬영 종류 <span class="text-red-500">*</span></label>
+            <div class="grid grid-cols-3 gap-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="service_type" value="웨딩스냅" class="hidden service-radio" checked>
+                <div class="service-option border-2 border-gold bg-gold/10 rounded-xl p-3 text-center text-sm font-500 hover:border-gold transition-all">💍 웨딩스냅</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="service_type" value="가족촬영" class="hidden service-radio">
+                <div class="service-option border-2 border-gray-200 rounded-xl p-3 text-center text-sm font-500 hover:border-gold transition-all">👨‍👩‍👧 가족촬영</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="service_type" value="리마인드웨딩" class="hidden service-radio">
+                <div class="service-option border-2 border-gray-200 rounded-xl p-3 text-center text-sm font-500 hover:border-gold transition-all">💕 리마인드</div>
+              </label>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label class="block text-sm font-700 mb-2">희망 패키지</label>
+              <select name="package" class="form-input w-full border border-gray-200 rounded-xl px-4 py-3 text-sm bg-white">
+                <option value="">미정</option>
+                <option value="Classic">Classic (₩150만원~)</option>
+                <option value="Premium">Premium (₩230만원~)</option>
+                <option value="Signature">Signature (₩380만원~)</option>
+                <option value="문의">문의 후 결정</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-700 mb-2">예산대</label>
+              <select name="budget" class="form-input w-full border border-gray-200 rounded-xl px-4 py-3 text-sm bg-white">
+                <option value="">선택 안 함</option>
+                <option>150만원 미만</option>
+                <option>150~200만원</option>
+                <option>200~250만원</option>
+                <option>250~350만원</option>
+                <option>350만원 이상</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-700 mb-2">유입 경로</label>
+            <select name="referral" class="form-input w-full border border-gray-200 rounded-xl px-4 py-3 text-sm bg-white">
+              <option value="">선택해주세요</option>
+              <option>네이버 카페</option>
+              <option>인스타그램</option>
+              <option>네이버 블로그/검색</option>
+              <option>지인 추천</option>
+              <option>재방문 (이전 고객)</option>
+              <option>카카오톡 채널</option>
+              <option>기타</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-700 mb-2">추가 메모</label>
+            <textarea name="memo" rows="4" placeholder="원하는 스타일, 특이사항, 궁금한 점을 자유롭게 적어주세요" class="form-input w-full border border-gray-200 rounded-xl px-4 py-3 text-sm resize-none"></textarea>
+          </div>
+          <div class="flex items-start gap-3">
+            <input type="checkbox" id="privacy-agree" name="privacy" required class="mt-1 accent-gold w-4 h-4 shrink-0">
+            <label for="privacy-agree" class="text-sm text-graytext cursor-pointer">
+              <span class="font-500">[필수]</span> 개인정보 수집 및 이용에 동의합니다.
+              <button type="button" class="text-gold underline text-xs ml-1" onclick="showPrivacyModal()">전문 보기</button>
+            </label>
+          </div>
+          <!-- 로딩 -->
+          <div id="form-submitting" class="hidden">
+            <div class="flex items-center justify-center gap-3 py-4 bg-gold/10 rounded-xl">
+              <i class="fas fa-spinner fa-spin text-gold"></i>
+              <span class="text-sm text-gold font-500">상담 신청 중입니다...</span>
+            </div>
+          </div>
+          <button type="submit" id="submit-btn" class="w-full bg-gold hover:bg-gold-dark text-white font-700 py-4 rounded-2xl text-base transition-all shadow-lg">
+            <i class="fas fa-paper-plane mr-2"></i>상담 신청하기
+          </button>
+        </form>
+        <!-- 성공 메시지 -->
+        <div id="form-success" class="hidden">
+          <div class="bg-gradient-to-br from-ivory to-white border border-gold/20 rounded-3xl p-10 text-center shadow-lg">
+            <!-- 성공 아이콘 -->
+            <div class="w-20 h-20 bg-gold/10 rounded-full flex items-center justify-center mx-auto mb-6 border-2 border-gold/30">
+              <i class="fas fa-check text-gold text-3xl"></i>
+            </div>
+            <h3 class="font-serif-kr font-700 text-2xl mb-3 text-charcoal">상담 신청이 완료되었습니다!</h3>
+            <p class="text-graytext text-sm mb-1">입력하신 연락처로 <strong class="text-charcoal">2시간 이내</strong>에 연락드립니다.</p>
+            <p class="text-graytext text-xs mb-6">예식일 기준으로 먼저 예약이 마감되오니 빠른 확인 부탁드립니다. 📅</p>
+            <!-- 다음 단계 안내 -->
+            <div class="bg-white rounded-2xl border border-gray-100 p-4 mb-7 text-left space-y-2.5">
+              <p class="text-xs font-700 text-charcoal mb-2">📋 다음 단계 안내</p>
+              <div class="flex items-center gap-3 text-xs text-graytext">
+                <span class="w-5 h-5 bg-gold text-white rounded-full flex items-center justify-center text-xs font-700 shrink-0">1</span>
+                담당 작가 배정 및 연락 (2시간 이내)
+              </div>
+              <div class="flex items-center gap-3 text-xs text-graytext">
+                <span class="w-5 h-5 bg-gold/60 text-white rounded-full flex items-center justify-center text-xs font-700 shrink-0">2</span>
+                베뉴 방문 / 사전 미팅 일정 조율
+              </div>
+              <div class="flex items-center gap-3 text-xs text-graytext">
+                <span class="w-5 h-5 bg-gold/30 text-white rounded-full flex items-center justify-center text-xs font-700 shrink-0">3</span>
+                계약서 및 최종 견적 확정
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+              <button onclick="resetForm()" class="flex items-center justify-center gap-2 bg-gold hover:bg-gold-dark text-white font-700 px-6 py-3 rounded-full transition-colors shadow-md">
+                <i class="fas fa-plus-circle"></i>새 상담 신청
+              </button>
+              <a href="https://open.kakao.com" target="_blank" rel="noopener"
+                 class="flex items-center justify-center gap-2 bg-[#FEE500] text-[#3C1E1E] font-700 px-6 py-3 rounded-full hover:bg-yellow-400 transition-colors">
+                <i class="fas fa-comment"></i>카카오톡 바로 문의
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="space-y-6">
+        <!-- 빠른 상담 -->
+        <div class="bg-yellow-50 border border-yellow-200 rounded-2xl p-6">
+          <h3 class="font-700 text-base mb-4"><i class="fas fa-bolt text-yellow-500 mr-2"></i>빠른 상담</h3>
+          <div class="space-y-3">
+            <a href="https://open.kakao.com" target="_blank" rel="noopener" class="flex items-center gap-3 bg-yellow-400 text-yellow-900 font-700 px-4 py-3 rounded-xl hover:bg-yellow-500 w-full text-sm">
+              <i class="fas fa-comment text-lg"></i>
+              <div><div>카카오톡 상담</div><div class="text-xs font-400 opacity-70">평일 10:00–19:00</div></div>
+            </a>
+            <a href="tel:02-1234-5678" class="flex items-center gap-3 bg-white border border-gray-200 text-charcoal font-700 px-4 py-3 rounded-xl hover:border-gold hover:text-gold w-full text-sm transition-colors">
+              <i class="fas fa-phone text-gold text-lg"></i>
+              <div><div>전화 상담</div><div class="text-xs font-400 text-graytext">02-1234-5678</div></div>
+            </a>
+            <a href="https://cafe.naver.com" target="_blank" rel="noopener" class="flex items-center gap-3 bg-green-50 border border-green-200 text-green-700 font-700 px-4 py-3 rounded-xl hover:bg-green-100 w-full text-sm transition-colors">
+              <i class="fas fa-mug-hot text-lg"></i>
+              <div><div>네이버 카페</div><div class="text-xs font-400 opacity-70">22,620명 커뮤니티</div></div>
+            </a>
+          </div>
+        </div>
+        <!-- 스튜디오 정보 -->
+        <div class="bg-ivory rounded-2xl p-6 border border-gold/20">
+          <h3 class="font-700 text-base mb-4"><i class="fas fa-map-marker-alt text-gold mr-2"></i>스튜디오 안내</h3>
+          <div class="space-y-3 text-sm text-graytext">
+            <div class="flex items-start gap-2"><i class="fas fa-location-dot text-gold mt-0.5 w-4 shrink-0"></i><span>서울시 강남구 청담동 123-4<br>사계절 스튜디오 빌딩 3F</span></div>
+            <div class="flex items-center gap-2"><i class="fas fa-clock text-gold w-4 shrink-0"></i><span>평일 10:00–19:00 (주말 예약제)</span></div>
+            <div class="flex items-center gap-2"><i class="fas fa-car text-gold w-4 shrink-0"></i><span>건물 내 주차 1시간 무료</span></div>
+            <div class="flex items-center gap-2"><i class="fas fa-train-subway text-gold w-4 shrink-0"></i><span>7호선 청담역 1번 출구 도보 3분</span></div>
+          </div>
+          <!-- 네이버 지도 미리보기 영역 -->
+          <div class="mt-4 rounded-xl overflow-hidden border border-gold/20" style="height:160px;">
+            <iframe
+              src="https://maps.google.com/maps?q=%EC%84%9C%EC%9A%B8+%EA%B0%95%EB%82%A8%EA%B5%AC+%EC%B2%AD%EB%8B%B4%EB%8F%99&t=&z=16&ie=UTF8&iwloc=&output=embed"
+              width="100%" height="160" style="border:0;" allowfullscreen="" loading="lazy"
+              title="사계절 스튜디오 위치" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          </div>
+          <div class="mt-2 flex gap-3">
+            <a href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%20%EA%B0%95%EB%82%A8%EA%B5%AC%20%EC%B2%AD%EB%8B%B4%EB%8F%99" target="_blank" rel="noopener"
+               class="flex-1 flex items-center justify-center gap-1.5 bg-green-50 hover:bg-green-100 text-green-700 font-700 px-3 py-2 rounded-xl text-xs transition-colors border border-green-200">
+              <i class="fas fa-map-location-dot"></i>네이버 지도
+            </a>
+            <a href="https://map.kakao.com/?q=%EC%84%9C%EC%9A%B8+%EA%B0%95%EB%82%A8%EA%B5%AC+%EC%B2%AD%EB%8B%B4%EB%8F%99" target="_blank" rel="noopener"
+               class="flex-1 flex items-center justify-center gap-1.5 bg-yellow-50 hover:bg-yellow-100 text-yellow-700 font-700 px-3 py-2 rounded-xl text-xs transition-colors border border-yellow-200">
+              <i class="fas fa-map"></i>카카오맵
+            </a>
+          </div>
+        </div>
+        <!-- 알림 안내 -->
+        <div class="bg-blue-50 border border-blue-100 rounded-2xl p-5">
+          <h4 class="font-700 text-sm mb-3 text-blue-700"><i class="fas fa-bell mr-2"></i>알림 수신 안내</h4>
+          <ul class="space-y-2 text-xs text-blue-600">
+            <li class="flex gap-2"><i class="fas fa-check mt-0.5"></i>신청 즉시 이메일 확인서 발송</li>
+            <li class="flex gap-2"><i class="fas fa-check mt-0.5"></i>담당 작가 배정 후 개별 연락</li>
+            <li class="flex gap-2"><i class="fas fa-check mt-0.5"></i>평균 응답 시간: 2시간 이내</li>
+            <li class="flex gap-2"><i class="fas fa-check mt-0.5"></i>카카오톡 채널 @사계절스튜디오</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SERVICES PAGE
+================================================================ -->
+<section id="page-services" class="page">
+  <div class="bg-ivory py-14 px-4 text-center border-b border-gold/20">
+    <span class="text-gold text-xs font-700 tracking-widest uppercase">Our Services</span>
+    <h1 class="font-serif-kr font-700 text-4xl sm:text-5xl mt-3 mb-4">사계절 스튜디오 서비스</h1>
+    <p class="text-graytext text-sm">인생의 소중한 순간을 영원히 기록합니다</p>
+  </div>
+  <!-- 탭 -->
+  <div class="bg-white border-b border-gray-100 sticky top-16 z-30">
+    <div class="max-w-4xl mx-auto px-4 flex">
+      <button onclick="switchSvcTab('wedding',this)" class="svc-tab active flex-1 py-4 text-sm font-700 text-center transition-all">💍 웨딩스냅</button>
+      <button onclick="switchSvcTab('family',this)" class="svc-tab flex-1 py-4 text-sm font-700 text-center text-graytext transition-all">👨‍👩‍👧 가족촬영</button>
+      <button onclick="switchSvcTab('remind',this)" class="svc-tab flex-1 py-4 text-sm font-700 text-center text-graytext transition-all">💕 리마인드웨딩</button>
+    </div>
+  </div>
+  <div class="py-16 px-4">
+    <div class="max-w-6xl mx-auto">
+      <!-- 웨딩스냅 -->
+      <div id="svc-wedding" class="svc-content">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <span class="text-gold text-xs font-700 tracking-widest">MAIN SERVICE</span>
+            <h2 class="font-serif-kr font-700 text-3xl sm:text-4xl mt-2 mb-5">웨딩스냅 <span class="text-gold">주력 서비스</span></h2>
+            <p class="text-graytext leading-relaxed mb-6 text-sm">신라호텔·그랜드하얏트·롯데호텔·파크하얏트 등 서울 프리미엄 베뉴에서 10,000쌍 이상의 경험을 바탕으로 각 공간의 빛과 분위기를 완벽하게 포착합니다. 단순한 기록을 넘어 감동적인 스토리를 담아냅니다.</p>
+            <div class="grid grid-cols-2 gap-4 mb-7">
+              <div class="bg-ivory rounded-xl p-4 text-center border border-gold/20"><div class="text-2xl font-700 text-gold">4~8h+</div><div class="text-xs text-graytext mt-1">본식 촬영 시간</div></div>
+              <div class="bg-ivory rounded-xl p-4 text-center border border-gold/20"><div class="text-2xl font-700 text-gold">130~280컷</div><div class="text-xs text-graytext mt-1">보정 완성컷</div></div>
+              <div class="bg-ivory rounded-xl p-4 text-center border border-gold/20"><div class="text-2xl font-700 text-gold">100%</div><div class="text-xs text-graytext mt-1">원본 전체 제공</div></div>
+              <div class="bg-ivory rounded-xl p-4 text-center border border-gold/20"><div class="text-2xl font-700 text-gold">10개+</div><div class="text-xs text-graytext mt-1">전문 베뉴 파트너</div></div>
+            </div>
+            <div class="space-y-2.5 text-sm mb-7">
+              <p class="font-700 text-sm mb-3">촬영 프로세스</p>
+              <div class="flex items-center gap-3"><span class="w-6 h-6 bg-gold text-white rounded-full flex items-center justify-center text-xs font-700 shrink-0">1</span><span>사전 상담 & 베뉴 특성 분석</span></div>
+              <div class="flex items-center gap-3"><span class="w-6 h-6 bg-gold text-white rounded-full flex items-center justify-center text-xs font-700 shrink-0">2</span><span>예식 전 베뉴 현장 답사 (Premium~)</span></div>
+              <div class="flex items-center gap-3"><span class="w-6 h-6 bg-gold text-white rounded-full flex items-center justify-center text-xs font-700 shrink-0">3</span><span>본식 당일 풀 촬영</span></div>
+              <div class="flex items-center gap-3"><span class="w-6 h-6 bg-gold text-white rounded-full flex items-center justify-center text-xs font-700 shrink-0">4</span><span>세심한 보정 작업 (2~3주 소요)</span></div>
+              <div class="flex items-center gap-3"><span class="w-6 h-6 bg-gold text-white rounded-full flex items-center justify-center text-xs font-700 shrink-0">5</span><span>온라인 갤러리 전달 & 앨범 제작</span></div>
+            </div>
+            <button onclick="navigateTo('contact')" class="bg-gold hover:bg-gold-dark text-white font-700 px-8 py-3.5 rounded-full transition-all shadow-lg">웨딩스냅 상담 예약 <i class="fas fa-arrow-right ml-2"></i></button>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=500&q=85&fm=webp&fit=crop" class="rounded-2xl w-full h-52 object-cover lazy-img" loading="lazy" alt="웨딩스냅">
+            <img src="https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=500&q=85&fm=webp&fit=crop" class="rounded-2xl w-full h-52 mt-6 object-cover lazy-img" loading="lazy" alt="웨딩스냅">
+            <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=500&q=85&fm=webp&fit=crop" class="rounded-2xl w-full h-52 object-cover lazy-img" loading="lazy" alt="웨딩스냅">
+            <img src="https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=500&q=85&fm=webp&fit=crop" class="rounded-2xl w-full h-52 mt-6 object-cover lazy-img" loading="lazy" alt="웨딩스냅">
+          </div>
+        </div>
+      </div>
+      <!-- 가족촬영 -->
+      <div id="svc-family" class="svc-content hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div class="order-2 lg:order-1">
+            <img src="https://images.unsplash.com/photo-1609220136736-443140cffec6?w=800&q=85&fm=webp&fit=crop" class="rounded-2xl w-full h-80 object-cover lazy-img shadow-xl" loading="lazy" alt="가족촬영">
+          </div>
+          <div class="order-1 lg:order-2">
+            <span class="text-gold text-xs font-700 tracking-widest">FAMILY</span>
+            <h2 class="font-serif-kr font-700 text-3xl sm:text-4xl mt-2 mb-5">가족촬영</h2>
+            <p class="text-graytext text-sm leading-relaxed mb-6">스튜디오 또는 야외에서 가족 모두의 자연스러운 순간을 담습니다. 아이부터 어른까지 편안하게 촬영할 수 있도록 전문적으로 안내드립니다.</p>
+            <div class="grid grid-cols-3 gap-4 mb-7">
+              <div class="bg-ivory rounded-xl p-4 text-center border border-gold/20"><div class="text-xl font-700 text-gold">1~2h</div><div class="text-xs text-graytext mt-1">촬영 시간</div></div>
+              <div class="bg-ivory rounded-xl p-4 text-center border border-gold/20"><div class="text-xl font-700 text-gold">60~100컷</div><div class="text-xs text-graytext mt-1">보정 완성컷</div></div>
+              <div class="bg-ivory rounded-xl p-4 text-center border border-gold/20"><div class="text-xl font-700 text-gold">₩60만~</div><div class="text-xs text-graytext mt-1">시작 가격</div></div>
+            </div>
+            <ul class="space-y-2 text-sm mb-7">
+              <li class="flex gap-2"><i class="fas fa-check text-gold"></i>스튜디오 또는 야외 선택</li>
+              <li class="flex gap-2"><i class="fas fa-check text-gold"></i>가족 구성원 맞춤 포즈 가이드</li>
+              <li class="flex gap-2"><i class="fas fa-check text-gold"></i>세심한 보정 & 색보정</li>
+              <li class="flex gap-2"><i class="fas fa-check text-gold"></i>디지털 파일 전달 (2주 이내)</li>
+              <li class="flex gap-2"><i class="fas fa-check text-gold"></i>기념일 패키지 할인 10%</li>
+            </ul>
+            <button onclick="navigateTo('contact')" class="bg-gold hover:bg-gold-dark text-white font-700 px-8 py-3.5 rounded-full transition-all shadow-lg">가족촬영 상담 예약 <i class="fas fa-arrow-right ml-2"></i></button>
+          </div>
+        </div>
+      </div>
+      <!-- 리마인드웨딩 -->
+      <div id="svc-remind" class="svc-content hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <span class="text-gold text-xs font-700 tracking-widest">REMIND WEDDING</span>
+            <h2 class="font-serif-kr font-700 text-3xl sm:text-4xl mt-2 mb-5">리마인드웨딩</h2>
+            <p class="text-graytext text-sm leading-relaxed mb-6">결혼기념일을 특별하게, 드레스를 다시 입고 사랑을 기록하세요. 드레스 대여·헤어메이크업·촬영까지 토탈 패키지로 제공합니다.</p>
+            <div class="grid grid-cols-2 gap-4 mb-7">
+              <div class="bg-ivory rounded-xl p-4 text-center border border-gold/20"><div class="text-xl font-700 text-gold">2~4h</div><div class="text-xs text-graytext mt-1">촬영 시간</div></div>
+              <div class="bg-ivory rounded-xl p-4 text-center border border-gold/20"><div class="text-xl font-700 text-gold">드레스</div><div class="text-xs text-graytext mt-1">대여 포함</div></div>
+              <div class="bg-ivory rounded-xl p-4 text-center border border-gold/20"><div class="text-xl font-700 text-gold">H&MU</div><div class="text-xs text-graytext mt-1">헤어·메이크업</div></div>
+              <div class="bg-ivory rounded-xl p-4 text-center border border-gold/20"><div class="text-xl font-700 text-gold">₩120만~</div><div class="text-xs text-graytext mt-1">토탈 패키지</div></div>
+            </div>
+            <div class="bg-gold/10 border border-gold/30 rounded-xl p-4 mb-7">
+              <p class="text-sm font-600 text-gold">💕 재촬영 의뢰율 62%</p>
+              <p class="text-xs text-graytext mt-1">사계절 스튜디오를 경험한 커플의 62%가 리마인드웨딩으로 재방문합니다</p>
+            </div>
+            <button onclick="navigateTo('contact')" class="bg-gold hover:bg-gold-dark text-white font-700 px-8 py-3.5 rounded-full transition-all shadow-lg">리마인드웨딩 상담 예약 <i class="fas fa-arrow-right ml-2"></i></button>
+          </div>
+          <div>
+            <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=800&q=85&fm=webp&fit=crop" class="rounded-2xl w-full h-96 object-cover lazy-img shadow-xl" loading="lazy" alt="리마인드웨딩">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     ABOUT PAGE
+================================================================ -->
+<section id="page-about" class="page">
+  <div class="relative bg-charcoal py-28 px-4 overflow-hidden">
+    <div class="absolute inset-0 opacity-25">
+      <img src="https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=1920&q=80&fm=webp" class="w-full h-full object-cover" alt="">
+    </div>
+    <div class="relative z-10 max-w-3xl mx-auto text-center">
+      <span class="text-gold text-xs font-700 tracking-widest">OUR STORY</span>
+      <h1 class="font-serif-kr font-700 text-4xl sm:text-5xl text-white mt-3 mb-5">사계절처럼 변하지 않는<br>소중한 기억을 담습니다</h1>
+      <p class="text-white/60 text-lg leading-relaxed">2012년 창업 이후, 10,000쌍 이상의 커플과 함께해온 사계절 스튜디오</p>
+    </div>
+  </div>
+  <div class="bg-white py-20 px-4">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+      <div>
+        <span class="text-gold text-xs font-700 tracking-widest">PHILOSOPHY</span>
+        <h2 class="font-serif-kr font-700 text-3xl mt-2 mb-6">경험이 만드는 차이</h2>
+        <div class="space-y-4 text-graytext text-sm leading-relaxed">
+          <p>사계절 스튜디오는 단순한 촬영이 아닌, 인생에서 가장 빛나는 순간을 감동적인 이야기로 기록하는 것을 사명으로 합니다.</p>
+          <p>12년간 쌓아온 베뉴별 노하우와 빛의 분석, 각 커플만의 고유한 분위기를 포착하는 섬세한 시각으로 세상에 단 하나뿐인 작품을 만들어냅니다.</p>
+          <p>네이버 카페 22,620명의 회원들이 직접 남긴 솔직한 후기가 저희의 실력을 증명합니다.</p>
+        </div>
+        <div class="grid grid-cols-3 gap-4 mt-10">
+          <div class="text-center"><div class="text-4xl font-700 text-gold font-serif-kr">12+</div><div class="text-xs text-graytext mt-1">년 경력</div></div>
+          <div class="text-center border-x border-gray-100"><div class="text-4xl font-700 text-gold font-serif-kr">10K+</div><div class="text-xs text-graytext mt-1">커플 촬영</div></div>
+          <div class="text-center"><div class="text-4xl font-700 text-gold font-serif-kr">4.97</div><div class="text-xs text-graytext mt-1">평균 별점</div></div>
+        </div>
+      </div>
+      <div class="relative">
+        <img src="https://images.unsplash.com/photo-1606800052052-a08af7148866?w=800&q=85&fm=webp&fit=crop" class="rounded-3xl w-full h-96 object-cover lazy-img shadow-2xl" loading="lazy" alt="스튜디오">
+        <div class="absolute -bottom-6 -left-6 bg-gold text-white rounded-2xl p-5 shadow-xl">
+          <div class="text-2xl font-700">2012</div><div class="text-xs opacity-80">창업 연도</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- 팀 -->
+  <div class="bg-ivory py-20 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-14">
+        <span class="text-gold text-xs font-700 tracking-widest">TEAM</span>
+        <h2 class="font-serif-kr font-700 text-3xl sm:text-4xl mt-3">우리 팀을 소개합니다</h2>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-8">
+        <div class="text-center">
+          <div class="w-28 h-28 rounded-full overflow-hidden mx-auto mb-4 border-4 border-gold/30">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80&fm=webp&fit=crop&crop=face" class="w-full h-full object-cover lazy-img" loading="lazy" alt="작가 김민준">
+          </div>
+          <h3 class="font-serif-kr font-700 text-lg mb-1">김민준</h3>
+          <p class="text-gold text-sm font-500 mb-2">대표 작가 · 웨딩스냅 전문</p>
+          <p class="text-graytext text-xs leading-relaxed">신라호텔·롯데호텔 베뉴 전문<br>12년 경력 · 5,500+ 커플</p>
+        </div>
+        <div class="text-center">
+          <div class="w-28 h-28 rounded-full overflow-hidden mx-auto mb-4 border-4 border-gold/30">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80&fm=webp&fit=crop&crop=face" class="w-full h-full object-cover lazy-img" loading="lazy" alt="작가 이서연">
+          </div>
+          <h3 class="font-serif-kr font-700 text-lg mb-1">이서연</h3>
+          <p class="text-gold text-sm font-500 mb-2">수석 작가 · 감성스냅</p>
+          <p class="text-graytext text-xs leading-relaxed">그랜드하얏트·파크하얏트 전문<br>8년 경력 · 3,500+ 커플</p>
+        </div>
+        <div class="text-center">
+          <div class="w-28 h-28 rounded-full overflow-hidden mx-auto mb-4 border-4 border-gold/30">
+            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&q=80&fm=webp&fit=crop&crop=face" class="w-full h-full object-cover lazy-img" loading="lazy" alt="영상감독 박도현">
+          </div>
+          <h3 class="font-serif-kr font-700 text-lg mb-1">박도현</h3>
+          <p class="text-gold text-sm font-500 mb-2">영상 감독 · 하이라이트</p>
+          <p class="text-graytext text-xs leading-relaxed">하이라이트 영상 전문<br>7년 경력 · 2,000+ 영상</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- 브랜드 가치 -->
+  <div class="bg-white py-16 px-4">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-12">
+        <span class="text-gold text-xs font-700 tracking-widest">VALUES</span>
+        <h2 class="font-serif-kr font-700 text-2xl sm:text-3xl mt-3">사계절 스튜디오의 약속</h2>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div class="text-center p-6 rounded-2xl bg-ivory border border-gold/10">
+          <div class="text-3xl mb-3">🎯</div>
+          <h4 class="font-700 text-sm mb-2">베뉴 전문성</h4>
+          <p class="text-graytext text-xs leading-relaxed">각 베뉴의 빛과 공간을 완벽하게 이해하는 전문 작가</p>
+        </div>
+        <div class="text-center p-6 rounded-2xl bg-ivory border border-gold/10">
+          <div class="text-3xl mb-3">💡</div>
+          <h4 class="font-700 text-sm mb-2">투명한 가격</h4>
+          <p class="text-graytext text-xs leading-relaxed">숨겨진 추가 비용 없는 정찰제 패키지</p>
+        </div>
+        <div class="text-center p-6 rounded-2xl bg-ivory border border-gold/10">
+          <div class="text-3xl mb-3">🤝</div>
+          <h4 class="font-700 text-sm mb-2">밀착 케어</h4>
+          <p class="text-graytext text-xs leading-relaxed">촬영 전부터 납품까지 담당 작가 1:1 케어</p>
+        </div>
+        <div class="text-center p-6 rounded-2xl bg-ivory border border-gold/10">
+          <div class="text-3xl mb-3">⭐</div>
+          <h4 class="font-700 text-sm mb-2">검증된 실력</h4>
+          <p class="text-graytext text-xs leading-relaxed">네이버 카페 22,620명의 실제 후기</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="bg-charcoal text-white pt-14 pb-8">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-10 mb-10">
+      <div class="md:col-span-2">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-8 h-8 bg-gold rounded-full flex items-center justify-center shadow-md"><i class="fas fa-camera text-white text-xs"></i></div>
+          <span class="font-serif-kr font-700 text-xl">사계절 스튜디오</span>
+        </div>
+        <p class="text-white/45 text-sm leading-relaxed mb-5">경험이 증명하는 본식스냅.<br>10,000쌍 이상의 부부가 선택한 프리미엄 웨딩 스냅 스튜디오.</p>
+        <div class="flex gap-3">
+          <a href="#" aria-label="인스타그램" class="w-9 h-9 bg-white/10 rounded-full flex items-center justify-center hover:bg-gold transition-colors"><i class="fab fa-instagram text-sm"></i></a>
+          <a href="#" aria-label="유튜브" class="w-9 h-9 bg-white/10 rounded-full flex items-center justify-center hover:bg-gold transition-colors"><i class="fab fa-youtube text-sm"></i></a>
+          <a href="https://cafe.naver.com" target="_blank" rel="noopener" aria-label="네이버 카페" class="w-9 h-9 bg-white/10 rounded-full flex items-center justify-center hover:bg-green-500 transition-colors"><i class="fas fa-mug-hot text-sm"></i></a>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-700 text-sm mb-4 text-gold">빠른 메뉴</h4>
+        <ul class="space-y-2 text-sm text-white/55 list-none">
+          <li><a href="#" onclick="navigateTo('home');return false;" class="hover:text-gold transition-colors">홈</a></li>
+          <li><a href="#" onclick="navigateTo('gallery');return false;" class="hover:text-gold transition-colors">갤러리</a></li>
+          <li><a href="#" onclick="navigateTo('pricing');return false;" class="hover:text-gold transition-colors">가격 안내</a></li>
+          <li><a href="#" onclick="navigateTo('services');return false;" class="hover:text-gold transition-colors">서비스</a></li>
+          <li><a href="#" onclick="navigateTo('about');return false;" class="hover:text-gold transition-colors">소개</a></li>
+          <li><a href="#" onclick="navigateTo('contact');return false;" class="hover:text-gold transition-colors">상담 신청</a></li>
+          <li class="pt-1"><a href="admin.html" class="text-white/25 hover:text-gold text-xs transition-colors">🔒 관리자</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-700 text-sm mb-4 text-gold">연락처</h4>
+        <div class="space-y-3 text-sm text-white/55">
+          <div class="flex items-center gap-2"><i class="fas fa-phone text-gold w-4"></i><span>02-1234-5678</span></div>
+          <div class="flex items-center gap-2"><i class="fas fa-envelope text-gold w-4"></i><span>hello@sagye.studio</span></div>
+          <div class="flex items-start gap-2"><i class="fas fa-location-dot text-gold w-4 mt-0.5"></i><span>서울시 강남구 청담동 123-4</span></div>
+          <div class="flex items-center gap-2"><i class="fas fa-clock text-gold w-4"></i><span>평일 10:00–19:00</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-white/10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-white/25">
+      <p>© 2024 사계절 스튜디오. All rights reserved.</p>
+      <div class="flex gap-4">
+        <a href="#" class="hover:text-gold transition-colors">개인정보처리방침</a>
+        <a href="#" class="hover:text-gold transition-colors">이용약관</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- 플로팅 카카오 CTA -->
+<div class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 items-end">
+  <div id="float-tooltip" class="bg-charcoal text-white text-xs px-3 py-2 rounded-lg shadow-lg opacity-0 transition-opacity pointer-events-none whitespace-nowrap">💬 24시간 내 답변 보장</div>
+  <a href="https://open.kakao.com" target="_blank" rel="noopener"
+    class="float-cta flex items-center gap-2 bg-yellow-400 hover:bg-yellow-500 text-yellow-900 font-700 px-5 py-3.5 rounded-full shadow-2xl transition-all hover:scale-105"
+    onmouseenter="document.getElementById('float-tooltip').style.opacity='1'"
+    onmouseleave="document.getElementById('float-tooltip').style.opacity='0'">
+    <i class="fas fa-comment text-lg"></i><span class="text-sm">카카오톡 상담</span>
+  </a>
+</div>
+
+<!-- ================================================================
+     갤러리 베뉴 상세 모달
+================================================================ -->
+<div id="gallery-modal" class="fixed inset-0 z-[100] hidden">
+  <div class="modal-backdrop absolute inset-0 bg-black/80" onclick="closeModal()"></div>
+  <div class="relative z-10 max-w-4xl mx-auto my-6 px-4 h-full overflow-y-auto">
+    <div class="bg-white rounded-3xl overflow-hidden shadow-2xl">
+      <!-- 모달 헤더 -->
+      <div class="flex items-center justify-between p-6 border-b border-gray-100">
+        <div>
+          <h3 id="modal-venue-title" class="font-serif-kr font-700 text-2xl"></h3>
+          <p id="modal-venue-sub" class="text-graytext text-sm mt-1"></p>
+        </div>
+        <button onclick="closeModal()" class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition-colors">
+          <i class="fas fa-times text-graytext"></i>
+        </button>
+      </div>
+      <!-- 사진 그리드 (클릭하면 라이트박스) -->
+      <div id="modal-photos" class="grid grid-cols-3 gap-1 p-1"></div>
+      <!-- 베뉴 스펙 -->
+      <div class="p-6">
+        <div class="grid grid-cols-3 gap-4 mb-5">
+          <div class="text-center bg-ivory rounded-xl p-3">
+            <div class="font-700 text-sm" id="modal-spec-light"></div>
+            <div class="text-xs text-graytext">홀 밝기</div>
+          </div>
+          <div class="text-center bg-ivory rounded-xl p-3">
+            <div class="font-700 text-sm text-gold" id="modal-spec-price"></div>
+            <div class="text-xs text-graytext">예상 가격대</div>
+          </div>
+          <div class="text-center bg-ivory rounded-xl p-3">
+            <div class="font-700 text-sm" id="modal-spec-style"></div>
+            <div class="text-xs text-graytext">스타일</div>
+          </div>
+        </div>
+        <!-- 후기 -->
+        <div class="bg-ivory rounded-xl p-4 mb-5 border-l-4 border-gold">
+          <p class="text-sm text-graytext italic" id="modal-review-text"></p>
+          <p class="text-xs text-gold font-500 mt-2" id="modal-review-author"></p>
+        </div>
+        <button onclick="closeModal();navigateTo('contact')" class="w-full bg-gold hover:bg-gold-dark text-white font-700 py-4 rounded-2xl transition-all shadow-lg">
+          <i class="fas fa-calendar-check mr-2"></i>이 베뉴로 상담 신청하기
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     라이트박스
+================================================================ -->
+<div id="lightbox" onclick="closeLightbox()">
+  <button id="lb-prev" class="lb-btn" onclick="event.stopPropagation();lbMove(-1)"><i class="fas fa-chevron-left text-white"></i></button>
+  <img id="lightbox-img" src="" alt="사진 확대">
+  <button id="lb-next" class="lb-btn" onclick="event.stopPropagation();lbMove(1)"><i class="fas fa-chevron-right text-white"></i></button>
+  <button onclick="closeLightbox()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/20 hover:bg-white/40 flex items-center justify-center border border-white/30 transition-colors">
+    <i class="fas fa-times text-white"></i>
+  </button>
+  <div id="lb-counter" class="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/60 text-sm"></div>
+</div>
+
+<!-- 개인정보 모달 -->
+<div id="privacy-modal" class="fixed inset-0 z-[110] hidden">
+  <div class="modal-backdrop absolute inset-0 bg-black/70" onclick="closePrivacyModal()"></div>
+  <div class="relative z-10 max-w-lg mx-auto mt-20 mx-4 bg-white rounded-2xl p-8 shadow-2xl max-h-96 overflow-y-auto">
+    <h3 class="font-700 text-lg mb-4">개인정보 수집 및 이용 동의</h3>
+    <div class="text-sm text-graytext leading-relaxed space-y-3">
+      <p><strong>수집 목적:</strong> 웨딩 촬영 상담 및 예약 처리</p>
+      <p><strong>수집 항목:</strong> 이름, 연락처, 이메일, 예식일, 예식장, 예산</p>
+      <p><strong>보유 기간:</strong> 계약 종료 후 3년</p>
+      <p><strong>제3자 제공:</strong> 동의 없이 제3자에게 제공하지 않습니다.</p>
+      <p>귀하는 위 동의를 거부할 권리가 있으며, 거부 시 상담 신청이 제한될 수 있습니다.</p>
+    </div>
+    <button onclick="closePrivacyModal()" class="mt-6 w-full bg-gold text-white font-700 py-3 rounded-xl hover:bg-gold-dark transition-colors">확인</button>
+  </div>
+</div>
+
+<!-- ================================================================
+     JAVASCRIPT
+================================================================ -->
+<script>
+// ============================================================
+// ▶ Supabase 초기화 (js/config.js 에서 SUPABASE_CONFIG 로드)
+// ============================================================
+let supabaseClient = null;
+(function initSupabase() {
+  try {
+    if (typeof supabase !== 'undefined' &&
+        SUPABASE_CONFIG.url !== 'https://YOUR_PROJECT_ID.supabase.co') {
+      supabaseClient = supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+      console.log('[Supabase] 연결 완료');
+    } else {
+      console.warn('[Supabase] config.js 에서 URL과 키를 설정해 주세요.');
+    }
+  } catch(e) { console.error('[Supabase] 초기화 오류:', e); }
+})();
+
+// ▶ EmailJS 초기화 (js/config.js 에서 EMAILJS_CONFIG 로드)
+if (typeof emailjs !== 'undefined' && EMAILJS_CONFIG.publicKey !== 'YOUR_EMAILJS_PUBLIC_KEY') {
+  try { emailjs.init({ publicKey: EMAILJS_CONFIG.publicKey }); } catch(e){}
+}
+
+// ============================================================
+// 갤러리 데이터 (10개 베뉴 · 고품질 Unsplash 웨딩 이미지)
+// ============================================================
+const GALLERY_DATA = [
+  // ─── 신라호텔 ───────────────────────────────
+  { id:1,  venue:'신라호텔',      style:'클래식', light:'밝음',   popular:10, newest:20,
+    img:'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=600&q=85&fm=webp&fit=crop',
+    desc:'클래식 럭셔리', price:'₩180만~' },
+  { id:2,  venue:'신라호텔',      style:'클래식', light:'밝음',   popular:9,  newest:18,
+    img:'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=600&q=85&fm=webp&fit=crop',
+    desc:'클래식 럭셔리', price:'₩180만~' },
+  { id:3,  venue:'신라호텔',      style:'클래식', light:'밝음',   popular:8,  newest:16,
+    img:'https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=600&q=85&fm=webp&fit=crop',
+    desc:'클래식 럭셔리', price:'₩180만~' },
+  // ─── 그랜드하얏트 ────────────────────────────
+  { id:4,  venue:'그랜드하얏트',  style:'모던',   light:'보통',   popular:9,  newest:19,
+    img:'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=600&q=85&fm=webp&fit=crop',
+    desc:'모던 엘레강스', price:'₩160만~' },
+  { id:5,  venue:'그랜드하얏트',  style:'모던',   light:'보통',   popular:7,  newest:17,
+    img:'https://images.unsplash.com/photo-1606800052052-a08af7148866?w=600&q=85&fm=webp&fit=crop',
+    desc:'모던 엘레강스', price:'₩160만~' },
+  // ─── 롯데호텔 ───────────────────────────────
+  { id:6,  venue:'롯데호텔',      style:'클래식', light:'밝음',   popular:8,  newest:15,
+    img:'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=600&q=85&fm=webp&fit=crop',
+    desc:'그랜드 클래식', price:'₩170만~' },
+  { id:7,  venue:'롯데호텔',      style:'클래식', light:'밝음',   popular:7,  newest:13,
+    img:'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=600&q=85&fm=webp&fit=crop',
+    desc:'그랜드 클래식', price:'₩170만~' },
+  // ─── 파크하얏트 ─────────────────────────────
+  { id:8,  venue:'파크하얏트',    style:'모던',   light:'자연광', popular:8,  newest:14,
+    img:'https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=600&q=85&fm=webp&fit=crop',
+    desc:'미니멀 모던', price:'₩175만~' },
+  { id:9,  venue:'파크하얏트',    style:'모던',   light:'자연광', popular:6,  newest:12,
+    img:'https://images.unsplash.com/photo-1547558902-c6b5d9a39ffd?w=600&q=85&fm=webp&fit=crop',
+    desc:'미니멀 모던', price:'₩175만~' },
+  // ─── 이라운지 ───────────────────────────────
+  { id:10, venue:'이라운지',      style:'내추럴', light:'자연광', popular:7,  newest:11,
+    img:'https://images.unsplash.com/photo-1519741497674-611481863552?w=600&q=85&fm=webp&fit=crop',
+    desc:'내추럴 로맨틱', price:'₩150만~' },
+  { id:11, venue:'이라운지',      style:'내추럴', light:'자연광', popular:5,  newest:9,
+    img:'https://images.unsplash.com/photo-1543949806-db0e8d76f6d2?w=600&q=85&fm=webp&fit=crop',
+    desc:'내추럴 로맨틱', price:'₩150만~' },
+  // ─── 트라디노이 ─────────────────────────────
+  { id:12, venue:'트라디노이',    style:'빈티지', light:'어두움', popular:8,  newest:10,
+    img:'https://images.unsplash.com/photo-1556103255-4443dbae8e5a?w=600&q=85&fm=webp&fit=crop',
+    desc:'빈티지 감성', price:'₩155만~' },
+  { id:13, venue:'트라디노이',    style:'빈티지', light:'어두움', popular:7,  newest:8,
+    img:'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=600&q=85&fm=webp&fit=crop',
+    desc:'빈티지 감성', price:'₩155만~' },
+  // ─── 소피텔앰배서더 ──────────────────────────
+  { id:14, venue:'소피텔앰배서더',style:'모던',   light:'보통',   popular:6,  newest:22,
+    img:'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=600&q=85&fm=webp&fit=crop&crop=top',
+    desc:'프렌치 모던', price:'₩165만~' },
+  { id:15, venue:'소피텔앰배서더',style:'클래식', light:'밝음',   popular:5,  newest:21,
+    img:'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=600&q=85&fm=webp&fit=crop&crop=top',
+    desc:'프렌치 클래식', price:'₩165만~' },
+  // ─── 웨스틴조선 ─────────────────────────────
+  { id:16, venue:'웨스틴조선',    style:'클래식', light:'밝음',   popular:7,  newest:24,
+    img:'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=600&q=85&fm=webp&fit=crop&crop=bottom',
+    desc:'트래디셔널 럭셔리', price:'₩175만~' },
+  { id:17, venue:'웨스틴조선',    style:'모던',   light:'보통',   popular:6,  newest:23,
+    img:'https://images.unsplash.com/photo-1606800052052-a08af7148866?w=600&q=85&fm=webp&fit=crop&crop=top',
+    desc:'모던 럭셔리', price:'₩175만~' },
+  // ─── JW메리어트 (신규) ───────────────────────
+  { id:18, venue:'JW메리어트',    style:'모던',   light:'밝음',   popular:7,  newest:26,
+    img:'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=600&q=85&fm=webp&fit=crop&crop=bottom',
+    desc:'럭셔리 모던', price:'₩185만~' },
+  { id:19, venue:'JW메리어트',    style:'클래식', light:'밝음',   popular:6,  newest:25,
+    img:'https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=600&q=85&fm=webp&fit=crop&crop=top',
+    desc:'클래식 모던', price:'₩185만~' },
+  // ─── 반얀트리 (신규) ─────────────────────────
+  { id:20, venue:'반얀트리',      style:'내추럴', light:'자연광', popular:8,  newest:28,
+    img:'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=600&q=85&fm=webp&fit=crop&crop=bottom',
+    desc:'리조트 내추럴', price:'₩190만~' },
+  { id:21, venue:'반얀트리',      style:'내추럴', light:'자연광', popular:7,  newest:27,
+    img:'https://images.unsplash.com/photo-1547558902-c6b5d9a39ffd?w=600&q=85&fm=webp&fit=crop&crop=top',
+    desc:'리조트 내추럴', price:'₩190만~' },
+];
+
+// 베뉴 모달 데이터
+const VENUE_MODAL = {
+  '신라호텔': {
+    sub: '클래식 럭셔리 · 서울 중구',
+    light: '밝음', price: '₩180만원~', style: '클래식',
+    review: '"신라호텔의 화려한 샹들리에와 웅장한 홀이 사진을 더욱 특별하게 만들어줘요. 전통과 럭셔리가 조화를 이룬 최고의 베뉴입니다."',
+    reviewer: '★★★★★ 김*연 & 박*준 · 2024.10',
+    photos: [
+      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=500&q=85&fit=crop',
+      'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=500&q=85&fit=crop',
+      'https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=500&q=85&fit=crop',
+      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=500&q=85&fit=crop',
+      'https://images.unsplash.com/photo-1519741497674-611481863552?w=500&q=85&fit=crop',
+      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=500&q=85&fit=crop',
+    ]
+  },
+  '그랜드하얏트': {
+    sub: '모던 엘레강스 · 서울 용산',
+    light: '보통', price: '₩160만원~', style: '모던',
+    review: '"도심 속 야경이 정말 아름다워요. 낮과 밤 모두 다른 매력을 가진 베뉴예요. 사계절 작가님이 빛을 정말 잘 읽으세요."',
+    reviewer: '★★★★★ 이*영 & 최*훈 · 2024.09',
+    photos: [
+      'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=500&q=85&fit=crop',
+      'https://images.unsplash.com/photo-1606800052052-a08af7148866?w=500&q=85&fit=crop',
+      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=500&q=85&fit=crop&crop=bottom',
+      'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=500&q=85&fit=crop',
+      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=500&q=85&fit=crop&crop=top',
+      'https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=500&q=85&fit=crop&crop=bottom',
+    ]
+  },
+  '롯데호텔': {
+    sub: '그랜드 클래식 · 서울 중구',
+    light: '밝음', price: '₩170만원~', style: '클래식',
+    review: '"웅장한 볼룸과 넓은 공간이 사진에 그대로 담겼어요. 하객분들도 사진 너무 예쁘다고 난리였어요!"',
+    reviewer: '★★★★★ 정*호 & 강*아 · 2024.08',
+    photos: [
+      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=500&q=85&fit=crop',
+      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=500&q=85&fit=crop',
+      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=500&q=85&fit=crop&crop=top',
+      'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=500&q=85&fit=crop&crop=bottom',
+      'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=500&q=85&fit=crop&crop=top',
+      'https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=500&q=85&fit=crop',
+    ]
+  },
+  '파크하얏트': {
+    sub: '미니멀 모던 · 서울 강남',
+    light: '자연광', price: '₩175만원~', style: '모던',
+    review: '"자연광이 정말 풍부해요. 과하지 않은 미니멀한 공간이 사진을 더 아름답게 만들어줘요."',
+    reviewer: '★★★★★ 최*은 & 윤*혁 · 2024.10',
+    photos: [
+      'https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=500&q=85&fit=crop',
+      'https://images.unsplash.com/photo-1547558902-c6b5d9a39ffd?w=500&q=85&fit=crop',
+      'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=500&q=85&fit=crop&crop=right',
+      'https://images.unsplash.com/photo-1519741497674-611481863552?w=500&q=85&fit=crop&crop=top',
+      'https://images.unsplash.com/photo-1606800052052-a08af7148866?w=500&q=85&fit=crop&crop=right',
+      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=500&q=85&fit=crop&crop=right',
+    ]
+  },
+  '이라운지': {
+    sub: '내추럴 로맨틱 · 서울 강남',
+    light: '자연광', price: '₩150만원~', style: '내추럴',
+    review: '"이라운지 특유의 따뜻한 자연광이 사진을 정말 감각적으로 만들어줘요. 보정 없이도 예쁜 사진이 나왔어요!"',
+    reviewer: '★★★★★ 한*주 & 오*준 · 2024.06',
+    photos: [
+      'https://images.unsplash.com/photo-1519741497674-611481863552?w=500&q=85&fit=crop',
+      'https://images.unsplash.com/photo-1543949806-db0e8d76f6d2?w=500&q=85&fit=crop',
+      'https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=500&q=85&fit=crop&crop=left',
+      'https://images.unsplash.com/photo-1547558902-c6b5d9a39ffd?w=500&q=85&fit=crop&crop=bottom',
+      'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=500&q=85&fit=crop&crop=left',
+      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=500&q=85&fit=crop&crop=left',
+    ]
+  },
+  '트라디노이': {
+    sub: '빈티지 감성 · 서울 종로',
+    light: '어두움', price: '₩155만원~', style: '빈티지',
+    review: '"필름 카메라로 찍은 것 같은 감성 사진이 나왔어요. 인스타 올리자마자 DM 폭탄 받았어요!"',
+    reviewer: '★★★★★ 서*진 & 배*혁 · 2024.10',
+    photos: [
+      'https://images.unsplash.com/photo-1556103255-4443dbae8e5a?w=500&q=85&fit=crop',
+      'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=500&q=85&fit=crop',
+      'https://images.unsplash.com/photo-1606800052052-a08af7148866?w=500&q=85&fit=crop&crop=entropy',
+      'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=500&q=85&fit=crop&crop=entropy',
+      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=500&q=85&fit=crop&crop=entropy',
+      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=500&q=85&fit=crop&crop=entropy',
+    ]
+  },
+  '소피텔앰배서더': {
+    sub: '프렌치 모던 · 서울 강남',
+    light: '보통', price: '₩165만원~', style: '모던',
+    review: '"프렌치 감성의 세련된 인테리어가 정말 매력적이에요. 유럽 느낌의 우아한 사진이 나왔어요."',
+    reviewer: '★★★★★ 노*아 & 권*빈 · 2024.09',
+    photos: [
+      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=500&q=85&fit=crop&crop=top',
+      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=500&q=85&fit=crop&crop=bottom',
+      'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=500&q=85&fit=crop',
+      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=500&q=85&fit=crop&crop=bottom',
+      'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=500&q=85&fit=crop&crop=bottom',
+      'https://images.unsplash.com/photo-1519741497674-611481863552?w=500&q=85&fit=crop&crop=bottom',
+    ]
+  },
+  '웨스틴조선': {
+    sub: '트래디셔널 럭셔리 · 서울 중구',
+    light: '밝음', price: '₩175만원~', style: '클래식',
+    review: '"100년 역사의 웨스틴조선 특유의 품격 있는 분위기가 사진에 완벽하게 담겼어요."',
+    reviewer: '★★★★★ 임*수 & 신*진 · 2024.11',
+    photos: [
+      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=500&q=85&fit=crop&crop=bottom',
+      'https://images.unsplash.com/photo-1606800052052-a08af7148866?w=500&q=85&fit=crop&crop=top',
+      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=500&q=85&fit=crop&crop=top',
+      'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=500&q=85&fit=crop&crop=top',
+      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=500&q=85&fit=crop&crop=center',
+      'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=500&q=85&fit=crop&crop=center',
+    ]
+  },
+  'JW메리어트': {
+    sub: '럭셔리 모던 · 서울 강남',
+    light: '밝음', price: '₩185만원~', style: '모던',
+    review: '"강남 JW메리어트의 현대적인 감각과 고급스러운 분위기가 사진에 고스란히 담겼어요. 특히 로비 계단 사진이 최고예요!"',
+    reviewer: '★★★★★ 조*현 & 문*지 · 2024.12',
+    photos: [
+      'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=500&q=85&fit=crop&crop=bottom',
+      'https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=500&q=85&fit=crop&crop=top',
+      'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=500&q=85&fit=crop&crop=top',
+      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=500&q=85&fit=crop&crop=top',
+      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=500&q=85&fit=crop&crop=right',
+      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=500&q=85&fit=crop&crop=right',
+    ]
+  },
+  '반얀트리': {
+    sub: '리조트 내추럴 · 서울 장충',
+    light: '자연광', price: '₩190만원~', style: '내추럴',
+    review: '"남산 뷰가 정말 아름다워요. 도심 속 리조트 감성이 사진에 완벽하게 표현됐어요. 야외 테라스 사진은 압도적이었습니다!"',
+    reviewer: '★★★★★ 유*나 & 강*우 · 2024.11',
+    photos: [
+      'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=500&q=85&fit=crop&crop=bottom',
+      'https://images.unsplash.com/photo-1547558902-c6b5d9a39ffd?w=500&q=85&fit=crop&crop=top',
+      'https://images.unsplash.com/photo-1519741497674-611481863552?w=500&q=85&fit=crop&crop=right',
+      'https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=500&q=85&fit=crop&crop=right',
+      'https://images.unsplash.com/photo-1543949806-db0e8d76f6d2?w=500&q=85&fit=crop',
+      'https://images.unsplash.com/photo-1606800052052-a08af7148866?w=500&q=85&fit=crop&crop=bottom',
+    ]
+  },
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let currentPage = 'home';
+let currentFilters = { venue:'all', style:'all', light:'all' };
+let sortMode = 'popular';
+// 라이트박스
+let lbPhotos = [];
+let lbIndex = 0;
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function navigateTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('page-' + page);
+  if (target) { target.classList.add('active'); currentPage = page; }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // ── 네비 링크 활성 하이라이트 ──
+  document.querySelectorAll('.nav-link').forEach(a => {
+    const linkPage = a.getAttribute('onclick')?.match(/navigateTo\('([^']+)'\)/)?.[1];
+    if (linkPage === page) {
+      a.classList.add('text-gold','font-700');
+      a.classList.remove('text-graytext','font-500');
+    } else {
+      a.classList.remove('text-gold','font-700');
+      a.classList.add('text-graytext','font-500');
+    }
+  });
+
+  // sticky pricing bar
+  const bar = document.querySelector('.sticky-pricing-bar');
+  if (bar) bar.style.display = page === 'pricing' ? 'flex' : 'none';
+  // 갤러리 렌더
+  if (page === 'gallery') setTimeout(renderGallery, 50);
+  setTimeout(lazyLoadImages, 100);
+  // URL hash
+  try { history.replaceState(null, '', '#' + page); } catch(e){}
+  return false;
+}
+
+// ============================================================
+// MOBILE MENU
+// ============================================================
+function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('open'); }
+function closeMobileMenu() { document.getElementById('mobile-menu').classList.remove('open'); }
+
+// ============================================================
+// GALLERY
+// ============================================================
+function renderGallery() {
+  const grid  = document.getElementById('gallery-grid');
+  const empty = document.getElementById('gallery-empty');
+  const count = document.getElementById('gallery-count');
+  const search = (document.getElementById('gallery-search') || {}).value || '';
+
+  let list = GALLERY_DATA.filter(item => {
+    const vMatch = currentFilters.venue === 'all' || item.venue === currentFilters.venue;
+    const sMatch = currentFilters.style === 'all' || item.style === currentFilters.style;
+    const lMatch = currentFilters.light === 'all' || item.light === currentFilters.light;
+    const srch   = !search || item.venue.includes(search) || item.style.includes(search) || item.desc.includes(search);
+    return vMatch && sMatch && lMatch && srch;
+  });
+
+  list.sort((a, b) => (b[sortMode] || 0) - (a[sortMode] || 0));
+
+  if (count) count.textContent = `총 ${list.length}개 포트폴리오`;
+
+  if (!list.length) {
+    grid.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  grid.innerHTML = list.map((item, idx) => `
+    <div class="gallery-card relative rounded-xl overflow-hidden cursor-pointer aspect-[3/4]"
+         onclick="openVenueGallery('${item.venue}')">
+      <img src="${item.img}" alt="${item.venue} 웨딩스냅"
+           class="w-full h-full object-cover lazy-img" loading="lazy">
+      <div class="gallery-overlay absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent flex flex-col justify-end p-4">
+        <p class="text-white font-serif-kr font-600 text-base">${item.venue}</p>
+        <p class="text-white/65 text-xs mt-0.5 mb-2">${item.desc} · ${item.price}</p>
+        <div class="flex gap-2">
+          <span class="bg-gold text-white text-xs px-3 py-1 rounded-full font-600">상세 보기</span>
+          <button onclick="event.stopPropagation();navigateTo('contact')"
+                  class="bg-white/20 text-white text-xs px-3 py-1 rounded-full hover:bg-white/30 transition-colors">상담</button>
+        </div>
+      </div>
+      <div class="absolute top-2 right-2 bg-black/40 text-white text-xs px-2 py-0.5 rounded-full">${item.style}</div>
+    </div>
+  `).join('');
+
+  setTimeout(lazyLoadImages, 100);
+}
+
+// ============================================================
+// FILTER SYSTEM v2 — Desktop dropdowns + Mobile bottom-sheet
+// IDs must match HTML exactly:
+//   Desktop: dd-{group}-btn, dd-{group}-label, dd-{group}-panel
+//   Desktop chip row: #chip-row  |  reset: #reset-all-btn
+//   Mobile sheet: #mob-filter-sheet, #mob-filter-backdrop, #mob-filter-drawer
+//   Mobile badge: #mob-filter-badge  |  mini chips: #mob-active-chips
+//   Mobile opts: data-mob-group / data-mob-val attrs on .mob-opt buttons
+// ============================================================
+
+const GROUP_DEFAULTS = { venue:'베뉴', style:'스타일', light:'홀 밝기' };
+let openDD = null; // currently open dropdown group key
+
+/* ─── Desktop: toggle dropdown panel ─── */
+function toggleDropdown(group) {
+  const panel  = document.getElementById('dd-' + group + '-panel');
+  const btn    = document.getElementById('dd-' + group + '-btn');
+  if (!panel) return;
+  const isOpen = panel.classList.contains('open');
+  closeAllDropdowns();
+  if (!isOpen) {
+    panel.classList.add('open');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    openDD = group;
+  }
+}
+
+function closeAllDropdowns() {
+  ['venue','style','light'].forEach(g => {
+    const p = document.getElementById('dd-' + g + '-panel');
+    const b = document.getElementById('dd-' + g + '-btn');
+    if (p) p.classList.remove('open');
+    if (b) b.setAttribute('aria-expanded','false');
+  });
+  openDD = null;
+}
+
+/* ─── Desktop: pick filter value ─── */
+function pickFilter(group, value) {
+  currentFilters[group] = value;
+  closeAllDropdowns();
+  syncDesktopTrigger(group, value);
+  syncActiveChips();
+  renderGallery();
+}
+
+/* ─── Desktop: keyboard navigation in option ─── */
+function optionKey(e, group, value) {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickFilter(group, value); }
+  if (e.key === 'Escape') closeAllDropdowns();
+}
+
+/* ─── Desktop: update trigger label + option sel state ─── */
+function syncDesktopTrigger(group, value) {
+  const label = document.getElementById('dd-' + group + '-label');
+  const btn   = document.getElementById('dd-' + group + '-btn');
+  const panel = document.getElementById('dd-' + group + '-panel');
+
+  const display = value === 'all' ? GROUP_DEFAULTS[group] : value;
+  if (label) label.textContent = display;
+  if (btn) {
+    btn.classList.toggle('active', value !== 'all');
+  }
+  if (panel) {
+    panel.querySelectorAll('.fd-option').forEach(opt => {
+      const optVal = opt.dataset.val || '';
+      const isSel  = optVal === value;
+      opt.classList.toggle('sel', isSel);
+      const dot = opt.querySelector('.fd-dot');
+      if (dot) {
+        dot.innerHTML = isSel ? '<span class="fd-dot-inner"></span>' : '';
+      }
+    });
+  }
+}
+
+/* ─── Chip row & mobile badge sync ─── */
+function syncActiveChips() {
+  const chipRow   = document.getElementById('chip-row');
+  const mobChips  = document.getElementById('mob-active-chips');
+  const resetBtn  = document.getElementById('reset-all-btn');
+  const mobBadge  = document.getElementById('mob-filter-badge');
+  const mobFdBtn  = document.getElementById('mob-fd-btn');
+
+  const active = Object.entries(currentFilters).filter(([, v]) => v !== 'all');
+
+  /* desktop chip row */
+  if (chipRow) {
+    chipRow.innerHTML = active.map(([g, v]) => `
+      <span class="fchip">
+        ${v}
+        <button class="fchip-x" onclick="pickFilter('${g}','all')"
+                aria-label="${v} 필터 제거">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </span>`).join('');
+  }
+
+  /* mobile mini chip preview (max 2) */
+  if (mobChips) {
+    mobChips.innerHTML = active.slice(0, 2).map(([g, v]) => `
+      <span class="fchip" style="font-size:10px;padding:3px 7px 3px 9px;">
+        ${v}
+        <button class="fchip-x" onclick="pickFilter('${g}','all')"
+                aria-label="${v} 제거" style="width:13px;height:13px;font-size:7px;">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </span>`).join('') +
+      (active.length > 2 ? `<span style="font-size:11px;font-weight:700;color:#C5A47E;white-space:nowrap;">+${active.length - 2}</span>` : '');
+  }
+
+  /* desktop reset button */
+  if (resetBtn) resetBtn.classList.toggle('visible', active.length > 0);
+
+  /* mobile badge & button state */
+  if (mobBadge) {
+    mobBadge.textContent = active.length;
+    mobBadge.classList.toggle('hidden', active.length === 0);
+  }
+  if (mobFdBtn) mobFdBtn.classList.toggle('on', active.length > 0);
+}
+
+/* ─── Reset all filters ─── */
+function resetFilters() {
+  currentFilters = { venue:'all', style:'all', light:'all' };
+  ['venue','style','light'].forEach(g => syncDesktopTrigger(g, 'all'));
+  syncActiveChips();
+  /* reset mobile sheet options too */
+  document.querySelectorAll('.mob-opt').forEach(b => {
+    b.classList.toggle('sel', b.dataset.mobVal === 'all');
+  });
+  const s = document.getElementById('gallery-search');
+  if (s) s.value = '';
+  renderGallery();
+}
+
+/* backward-compat alias */
+function setFilter(group, value) { pickFilter(group, value); }
+
+// ============================================================
+// MOBILE BOTTOM-SHEET
+// ============================================================
+let mobPending = { venue:'all', style:'all', light:'all' };
+
+function openMobFilter() {
+  mobPending = { ...currentFilters };
+  /* sync option buttons to current state */
+  document.querySelectorAll('.mob-opt').forEach(b => {
+    b.classList.toggle('sel', b.dataset.mobVal === mobPending[b.dataset.mobGroup]);
+  });
+  const sheet   = document.getElementById('mob-filter-sheet');
+  const backdrop= document.getElementById('mob-filter-backdrop');
+  const drawer  = document.getElementById('mob-filter-drawer');
+  if (!sheet) return;
+  sheet.style.pointerEvents = 'auto';
+  sheet.style.visibility    = 'visible';
+  if (backdrop) backdrop.style.background = 'rgba(0,0,0,.52)';
+  if (drawer)   drawer.style.transform    = 'translateY(0)';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeMobFilter() {
+  const sheet   = document.getElementById('mob-filter-sheet');
+  const backdrop= document.getElementById('mob-filter-backdrop');
+  const drawer  = document.getElementById('mob-filter-drawer');
+  if (!sheet) return;
+  if (backdrop) backdrop.style.background = 'rgba(0,0,0,0)';
+  if (drawer)   drawer.style.transform    = 'translateY(100%)';
+  setTimeout(() => {
+    sheet.style.pointerEvents = 'none';
+    sheet.style.visibility    = 'hidden';
+  }, 300);
+  document.body.style.overflow = '';
+}
+
+function mobPick(group, value, btn) {
+  mobPending[group] = value;
+  document.querySelectorAll(`.mob-opt[data-mob-group="${group}"]`).forEach(b => {
+    b.classList.toggle('sel', b.dataset.mobVal === value);
+  });
+}
+
+function mobApply() {
+  currentFilters = { ...mobPending };
+  ['venue','style','light'].forEach(g => syncDesktopTrigger(g, currentFilters[g]));
+  syncActiveChips();
+  closeMobFilter();
+  renderGallery();
+}
+
+function mobReset() {
+  mobPending = { venue:'all', style:'all', light:'all' };
+  document.querySelectorAll('.mob-opt').forEach(b => {
+    b.classList.toggle('sel', b.dataset.mobVal === 'all');
+  });
+}
+
+/* ─── Close dropdowns on outside click ─── */
+document.addEventListener('click', e => {
+  if (openDD && !e.target.closest('#dd-venue, #dd-style, #dd-light')) {
+    closeAllDropdowns();
+  }
+});
+
+// ============================================================
+// 베뉴 모달
+// ============================================================
+function openVenueGallery(venue) {
+  const d = VENUE_MODAL[venue]; if (!d) return;
+  document.getElementById('modal-venue-title').textContent = venue;
+  document.getElementById('modal-venue-sub').textContent   = d.sub;
+  document.getElementById('modal-spec-light').textContent  = d.light;
+  document.getElementById('modal-spec-price').textContent  = d.price;
+  document.getElementById('modal-spec-style').textContent  = d.style;
+  document.getElementById('modal-review-text').textContent = d.review;
+  document.getElementById('modal-review-author').textContent = d.reviewer;
+
+  // 사진 그리드 (라이트박스 연결)
+  lbPhotos = d.photos;
+  document.getElementById('modal-photos').innerHTML = d.photos.map((url, i) => `
+    <div class="aspect-square overflow-hidden cursor-zoom-in" onclick="openLightbox(${i})">
+      <img src="${url}" alt="${venue} ${i+1}"
+           class="w-full h-full object-cover hover:scale-105 transition-transform duration-300 lazy-img" loading="lazy">
+    </div>
+  `).join('');
+
+  document.getElementById('gallery-modal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  setTimeout(lazyLoadImages, 50);
+}
+
+function closeModal() {
+  document.getElementById('gallery-modal').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+// ============================================================
+// 라이트박스
+// ============================================================
+function openLightbox(idx) {
+  lbIndex = idx;
+  document.getElementById('lightbox-img').src = lbPhotos[idx];
+  document.getElementById('lb-counter').textContent = `${idx+1} / ${lbPhotos.length}`;
+  document.getElementById('lightbox').classList.add('show');
+}
+function closeLightbox() { document.getElementById('lightbox').classList.remove('show'); }
+function lbMove(dir) {
+  lbIndex = (lbIndex + dir + lbPhotos.length) % lbPhotos.length;
+  document.getElementById('lightbox-img').src = lbPhotos[lbIndex];
+  document.getElementById('lb-counter').textContent = `${lbIndex+1} / ${lbPhotos.length}`;
+}
+
+// ============================================================
+// 서비스 탭
+// ============================================================
+function switchSvcTab(tab, btn) {
+  document.querySelectorAll('.svc-content').forEach(c => c.classList.add('hidden'));
+  document.querySelectorAll('.svc-tab').forEach(b => { b.classList.remove('active'); b.classList.add('text-graytext'); });
+  const el = document.getElementById('svc-' + tab);
+  if (el) el.classList.remove('hidden');
+  if (btn) { btn.classList.add('active'); btn.classList.remove('text-graytext'); }
+}
+
+// ============================================================
+// 폼 제출 (Table API + EmailJS + Kakao Webhook)
+// ============================================================
+async function submitForm(e) {
+  e.preventDefault();
+  const form      = document.getElementById('contact-form');
+  const submitBtn = document.getElementById('submit-btn');
+  const submitting = document.getElementById('form-submitting');
+  const success   = document.getElementById('form-success');
+
+  // ── 커스텀 유효성 검사 ──
+  const nameVal  = form.querySelector('[name="name"]')?.value.trim();
+  const phoneVal = form.querySelector('[name="phone"]')?.value.trim();
+  const dateVal  = form.querySelector('[name="wedding_date"]')?.value;
+  const privacyEl= document.getElementById('privacy-agree');
+
+  if (!nameVal) {
+    showToast('⚠️ 이름을 입력해 주세요');
+    form.querySelector('[name="name"]')?.focus();
+    return;
+  }
+  if (!phoneVal || !/^[0-9\-+\s]{9,15}$/.test(phoneVal)) {
+    showToast('⚠️ 올바른 연락처를 입력해 주세요');
+    form.querySelector('[name="phone"]')?.focus();
+    return;
+  }
+  if (!dateVal) {
+    showToast('⚠️ 예식일을 선택해 주세요');
+    form.querySelector('[name="wedding_date"]')?.focus();
+    return;
+  }
+  if (!privacyEl?.checked) {
+    showToast('⚠️ 개인정보 수집 및 이용에 동의해 주세요');
+    privacyEl?.focus();
+    return;
+  }
+
+  // UI 로딩
+  submitBtn.disabled = true;
+  submitBtn.classList.add('opacity-50');
+  submitting.classList.remove('hidden');
+
+  const fd = new FormData(form);
+  const data = {};
+  fd.forEach((v, k) => { data[k] = v; });
+  const submitTime = new Date().toLocaleString('ko-KR');
+
+  // 1) Supabase DB 저장
+  try {
+    const payload = {
+      name:         data.name || '',
+      phone:        data.phone || '',
+      email:        data.email || null,
+      wedding_date: data.wedding_date || null,
+      venue:        data.venue || null,
+      service_type: data.service_type || '웨딩스냅',
+      package_type: data.package || null,
+      budget:       data.budget || null,
+      referral:     data.referral || null,
+      memo:         data.memo || null,
+      status:       'new',
+    };
+
+    if (supabaseClient) {
+      // Supabase 연동 모드
+      const { error } = await supabaseClient
+        .from('consultations')
+        .insert([payload]);
+      if (error) throw error;
+      console.log('[Supabase] 상담 저장 완료');
+    } else {
+      // 폴백: 현재 플랫폼 Table API (개발 환경)
+      await fetch('tables/consultations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      console.log('[Table API] 상담 저장 완료 (폴백)');
+    }
+  } catch(err) { console.warn('[DB 저장 오류]', err); }
+
+  // 2) EmailJS 이메일 발송
+  try {
+    if (typeof emailjs !== 'undefined' && EMAILJS_CONFIG.publicKey !== 'YOUR_EMAILJS_PUBLIC_KEY') {
+      await emailjs.send(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.templateId, {
+        to_name:      '사계절 스튜디오',
+        from_name:    data.name,
+        client_name:  data.name,
+        client_phone: data.phone,
+        client_email: data.email || '미입력',
+        wedding_date: data.wedding_date,
+        venue:        data.venue || '미정',
+        service_type: data.service_type,
+        package_type: data.package || '미정',
+        budget:       data.budget || '미정',
+        referral:     data.referral || '미입력',
+        memo:         data.memo || '없음',
+        submit_time:  submitTime,
+        reply_to:     data.email || 'noreply@sagye.studio',
+        admin_link:   location.origin + '/admin.html',
+      });
+      showToast('✉️ 이메일 알림이 발송되었습니다');
+    }
+  } catch(err) { console.warn('[EmailJS]', err); }
+
+  // 3) Zapier Webhook → 카카오 알림
+  try {
+    if (KAKAO_WEBHOOK_URL !== 'YOUR_ZAPIER_WEBHOOK_URL') {
+      await fetch(KAKAO_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: `📩 [사계절] 새 상담\n👤 ${data.name} / 📞 ${data.phone}\n📅 ${data.wedding_date} · 🏛️ ${data.venue||'미정'}\n💍 ${data.service_type} · 💰 ${data.budget||'미정'}\n⏰ ${submitTime}`,
+          name: data.name, phone: data.phone, venue: data.venue,
+          service: data.service_type, budget: data.budget,
+        })
+      });
+    }
+  } catch(err) { console.warn('[Kakao Webhook]', err); }
+
+  // 완료
+  submitting.classList.add('hidden');
+  form.classList.add('hidden');
+  success.classList.remove('hidden');
+  showToast('🎉 상담 신청이 완료되었습니다!');
+}
+
+function resetForm() {
+  const form = document.getElementById('contact-form');
+  form.reset();
+  form.classList.remove('hidden');
+  document.getElementById('form-success').classList.add('hidden');
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = false; btn.classList.remove('opacity-50');
+  // 라디오 초기화
+  document.querySelectorAll('.service-option').forEach(opt => {
+    opt.classList.remove('border-gold','bg-gold/10'); opt.classList.add('border-gray-200');
+  });
+  const first = document.querySelector('.service-option');
+  if (first) { first.classList.add('border-gold','bg-gold/10'); first.classList.remove('border-gray-200'); }
+}
+
+// 라디오 스타일
+document.addEventListener('change', e => {
+  if (e.target.classList.contains('service-radio')) {
+    document.querySelectorAll('.service-option').forEach(opt => {
+      opt.classList.remove('border-gold','bg-gold/10'); opt.classList.add('border-gray-200');
+    });
+    const opt = e.target.nextElementSibling;
+    if (opt) { opt.classList.add('border-gold','bg-gold/10'); opt.classList.remove('border-gray-200'); }
+  }
+});
+
+// ============================================================
+// 개인정보 모달
+// ============================================================
+function showPrivacyModal()  { document.getElementById('privacy-modal').classList.remove('hidden'); }
+function closePrivacyModal() { document.getElementById('privacy-modal').classList.add('hidden'); }
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ============================================================
+// LAZY LOAD
+// ============================================================
+function lazyLoadImages() {
+  document.querySelectorAll('.lazy-img:not(.loaded)').forEach(img => {
+    if (img.complete) img.classList.add('loaded');
+    else img.onload = () => img.classList.add('loaded');
+  });
+}
+
+// Intersection Observer lazy load (성능 최적화)
+if ('IntersectionObserver' in window) {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const img = entry.target;
+        if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
+        img.onload = () => img.classList.add('loaded');
+        if (img.complete) img.classList.add('loaded');
+        obs.unobserve(img);
+      }
+    });
+  }, { rootMargin: '200px' });
+  document.querySelectorAll('.lazy-img').forEach(img => obs.observe(img));
+}
+
+// ============================================================
+// NAV SCROLL
+// ============================================================
+window.addEventListener('scroll', () => {
+  document.getElementById('main-nav').classList.toggle('nav-scrolled', window.scrollY > 50);
+});
+
+// ============================================================
+// COUNTER ANIMATION (By The Numbers section)
+// ============================================================
+let countersStarted = false;
+
+function startCounters() {
+  if (countersStarted) return;
+  const section = document.getElementById('stats-counter-section');
+  if (!section) return;
+
+  const observer = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting && !countersStarted) {
+      countersStarted = true;
+      document.querySelectorAll('[data-count-to]').forEach(el => {
+        const target   = parseFloat(el.dataset.countTo);
+        const suffix   = el.dataset.suffix || '';
+        const decimals = parseInt(el.dataset.decimals || '0');
+        const duration = 1800;
+        const steps    = 60;
+        const step     = target / steps;
+        let current    = 0;
+        const interval = setInterval(() => {
+          current += step;
+          if (current >= target) {
+            current = target;
+            clearInterval(interval);
+          }
+          const display = decimals > 0
+            ? current.toFixed(decimals)
+            : Math.floor(current).toLocaleString('ko-KR');
+          el.textContent = display + suffix;
+        }, duration / steps);
+      });
+      observer.disconnect();
+    }
+  }, { threshold: 0.3 });
+
+  observer.observe(section);
+}
+
+// 카운터 초기화는 DOMContentLoaded에서 호출
+
+// ============================================================
+// KEYBOARD
+// ============================================================
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeLightbox();
+    closeModal();
+    closePrivacyModal();
+    closeMobileMenu();
+    closeMobFilter();
+    closeAllDropdowns();
+  }
+  if (document.getElementById('lightbox').classList.contains('show')) {
+    if (e.key === 'ArrowLeft')  lbMove(-1);
+    if (e.key === 'ArrowRight') lbMove(1);
+  }
+});
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('DOMContentLoaded', () => {
+  // pricing bar 기본 숨김
+  const bar = document.querySelector('.sticky-pricing-bar');
+  if (bar) bar.style.display = 'none';
+
+  // svc tab 초기화
+  const firstTab = document.querySelector('.svc-tab');
+  if (firstTab) { firstTab.classList.add('active'); firstTab.classList.remove('text-graytext'); }
+
+  // filter system init — sync all dropdowns & chips to default state
+  ['venue','style','light'].forEach(g => syncDesktopTrigger(g, 'all'));
+  syncActiveChips();
+
+  // 예식일 datepicker — 오늘 이후만 선택 가능
+  const wdInput = document.getElementById('wedding-date-input');
+  if (wdInput) {
+    const today = new Date();
+    today.setDate(today.getDate() + 1); // 최소 내일부터
+    wdInput.min = today.toISOString().split('T')[0];
+  }
+
+  // lazy load
+  lazyLoadImages();
+
+  // 카운터 애니메이션 (뷰포트 진입 시 시작)
+  startCounters();
+
+  // hash routing — 항상 navigateTo를 통해 초기 상태 세팅
+  const hash = location.hash.replace('#','');
+  const validPage = ['home','gallery','pricing','contact','services','about'].includes(hash) ? hash : 'home';
+  navigateTo(validPage);
+});
+</script>
+</body>
+</html>

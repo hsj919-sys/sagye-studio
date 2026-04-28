@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>사계절 스튜디오 | 관리자 대시보드</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <!-- 사이트 설정 (Supabase 키 등) -->
+  <script src="js/config.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'charcoal':'#2C2C2C','gold':'#C5A47E','gold-dark':'#A8855A',
+            'ivory':'#FDFCF8','graytext':'#4B5563',
+          },
+          fontFamily: { 'serif-kr':['Noto Serif KR','serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    *{box-sizing:border-box;}
+    body{font-family:'Noto Sans KR',sans-serif;background:#F4F5F7;color:#2C2C2C;margin:0;}
+    ::-webkit-scrollbar{width:5px;}
+    ::-webkit-scrollbar-thumb{background:#C5A47E;border-radius:3px;}
+
+    /* Sidebar */
+    #sidebar{transition:transform .3s ease;z-index:30;}
+    @media(max-width:768px){
+      #sidebar{transform:translateX(-100%);position:fixed;height:100%;}
+      #sidebar.open{transform:translateX(0);}
+    }
+
+    /* Status badges */
+    .badge-new{background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;}
+    .badge-contacted{background:#DBEAFE;color:#1E40AF;border:1px solid #BFDBFE;}
+    .badge-reserved{background:#D1FAE5;color:#065F46;border:1px solid #A7F3D0;}
+    .badge-completed{background:#E5E7EB;color:#374151;border:1px solid #D1D5DB;}
+    .badge-cancelled{background:#FEE2E2;color:#991B1B;border:1px solid #FECACA;}
+
+    /* Hover rows */
+    .tr-hover:hover{background:#FDFCF8;transition:background .15s;}
+
+    /* Stat cards */
+    .stat-card{transition:transform .2s,box-shadow .2s;}
+    .stat-card:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(197,164,126,.18);}
+
+    /* Modal overlay */
+    .modal-overlay{backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);}
+
+    /* Chart */
+    .chart-wrap{position:relative;height:240px;}
+
+    /* Loader */
+    .loader{border:3px solid #f3f4f6;border-top:3px solid #C5A47E;border-radius:50%;width:28px;height:28px;animation:spin .8s linear infinite;display:inline-block;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+
+    /* Toast */
+    #admin-toast{position:fixed;top:20px;right:20px;z-index:9999;background:#2C2C2C;color:#fff;padding:12px 20px;border-radius:14px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:300px;box-shadow:0 8px 32px rgba(0,0,0,.3);}
+    #admin-toast.show{opacity:1;}
+
+    /* Sidebar nav */
+    .nav-item{transition:all .15s;border-right:3px solid transparent;cursor:pointer;}
+    .nav-item.active{background:rgba(197,164,126,.18);color:#C5A47E;font-weight:700;border-right-color:#C5A47E;}
+    .nav-item:hover:not(.active){background:rgba(255,255,255,.07);color:#E5D5C5;}
+
+    /* Modals */
+    #confirm-modal,#detail-modal{display:none;}
+    #confirm-modal.show,#detail-modal.show{display:flex;}
+
+    /* Input focus */
+    .adm-input:focus{outline:none;border-color:#C5A47E;box-shadow:0 0 0 3px rgba(197,164,126,.15);}
+
+    /* Section routing */
+    .section-content{display:none;}
+    .section-content.active{display:block;}
+
+    /* Print */
+    @media print{#sidebar,#topbar,#action-bar,#sticky-bottom{display:none!important;}}
+
+    /* Table scroll */
+    .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+
+    /* Search highlight */
+    .highlight{background:#FDE68A;border-radius:2px;}
+  </style>
+</head>
+<body>
+
+<div id="admin-toast"></div>
+
+<!-- ===== 로그인 화면 ===== -->
+<div id="login-screen" class="fixed inset-0 bg-charcoal z-[200] flex items-center justify-center px-4">
+  <div class="bg-white rounded-3xl p-10 w-full max-w-sm shadow-2xl">
+    <div class="text-center mb-8">
+      <div class="w-14 h-14 bg-gold rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+        <i class="fas fa-camera text-white text-xl"></i>
+      </div>
+      <h1 class="font-serif-kr font-700 text-2xl">사계절 스튜디오</h1>
+      <p class="text-graytext text-sm mt-1">관리자 대시보드</p>
+    </div>
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-700 mb-1.5">아이디</label>
+        <input id="login-id" type="text" placeholder="admin" value="admin"
+          class="adm-input w-full border border-gray-200 rounded-xl px-4 py-3 text-sm"
+          onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div>
+        <label class="block text-sm font-700 mb-1.5">비밀번호</label>
+        <div class="relative">
+          <input id="login-pw" type="password" placeholder="비밀번호 입력"
+            class="adm-input w-full border border-gray-200 rounded-xl px-4 py-3 text-sm pr-10"
+            onkeydown="if(event.key==='Enter')doLogin()">
+          <button type="button" onclick="togglePwVis()" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+            <i id="pw-eye" class="fas fa-eye text-sm"></i>
+          </button>
+        </div>
+      </div>
+      <p id="login-error" class="text-red-500 text-xs hidden"><i class="fas fa-exclamation-circle mr-1"></i>아이디 또는 비밀번호가 올바르지 않습니다.</p>
+      <button onclick="doLogin()" class="w-full bg-gold hover:bg-gold-dark text-white font-700 py-3.5 rounded-xl transition-all text-sm shadow-lg">
+        <i class="fas fa-sign-in-alt mr-2"></i>로그인
+      </button>
+    </div>
+    <div class="mt-5 bg-gray-50 rounded-xl p-3 text-center">
+      <p class="text-xs text-graytext">기본 계정: <strong>admin</strong> / <strong>sagye2024</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 관리자 앱 ===== -->
+<div id="admin-app" class="hidden min-h-screen flex">
+
+  <!-- 사이드바 -->
+  <aside id="sidebar" class="w-60 bg-charcoal text-white flex flex-col min-h-screen">
+    <div class="p-5 border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-gold rounded-xl flex items-center justify-center shrink-0">
+          <i class="fas fa-camera text-white text-sm"></i>
+        </div>
+        <div>
+          <p class="font-700 text-sm leading-tight">사계절 스튜디오</p>
+          <p class="text-white/40 text-xs">관리자 시스템</p>
+        </div>
+      </div>
+    </div>
+
+    <nav class="flex-1 py-4 px-2 space-y-1">
+      <div class="nav-item active flex items-center gap-3 px-4 py-3 rounded-xl text-sm"
+           onclick="switchSection('dashboard',this)">
+        <i class="fas fa-chart-line w-4 text-center"></i>대시보드
+      </div>
+      <div class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-white/60"
+           onclick="switchSection('consultations',this)">
+        <i class="fas fa-list-check w-4 text-center"></i>상담 목록
+        <span id="new-badge" class="ml-auto bg-red-500 text-white text-xs px-2 py-0.5 rounded-full hidden">0</span>
+      </div>
+      <div class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-white/60"
+           onclick="switchSection('stats',this)">
+        <i class="fas fa-bar-chart w-4 text-center"></i>통계 분석
+      </div>
+      <div class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-white/60"
+           onclick="switchSection('settings',this)">
+        <i class="fas fa-gear w-4 text-center"></i>설정
+      </div>
+    </nav>
+
+    <div class="p-4 border-t border-white/10">
+      <button onclick="doLogout()" class="w-full flex items-center gap-2 text-white/40 hover:text-white text-sm py-2 px-3 rounded-lg hover:bg-white/10 transition-colors">
+        <i class="fas fa-sign-out-alt"></i>로그아웃
+      </button>
+      <a href="index.html" class="mt-1 w-full flex items-center gap-2 text-white/40 hover:text-white text-sm py-2 px-3 rounded-lg hover:bg-white/10 transition-colors">
+        <i class="fas fa-arrow-left"></i>메인 사이트
+      </a>
+    </div>
+  </aside>
+
+  <!-- 메인 콘텐츠 -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- 상단 바 -->
+    <header id="topbar" class="bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between shadow-sm">
+      <div class="flex items-center gap-4">
+        <button onclick="document.getElementById('sidebar').classList.toggle('open')" class="md:hidden text-graytext p-2">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div>
+          <h1 id="section-title" class="font-700 text-base">대시보드</h1>
+          <p class="text-graytext text-xs" id="section-sub">오늘의 현황</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div id="last-updated" class="text-xs text-graytext hidden sm:block"></div>
+        <button onclick="loadAll()" class="flex items-center gap-2 text-xs bg-gold/10 hover:bg-gold/20 text-gold font-700 px-4 py-2 rounded-lg transition-colors">
+          <i class="fas fa-refresh"></i>새로고침
+        </button>
+        <div class="w-8 h-8 bg-gold rounded-full flex items-center justify-center text-white text-xs font-700">A</div>
+      </div>
+    </header>
+
+    <!-- 섹션 콘텐츠 -->
+    <main class="flex-1 overflow-y-auto p-6">
+
+      <!-- ============ 대시보드 ============ -->
+      <div id="section-dashboard" class="section-content active space-y-6">
+        <!-- 통계 카드 -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="stat-card bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+                <i class="fas fa-users text-blue-600"></i>
+              </div>
+              <span class="text-xs text-graytext bg-blue-50 px-2 py-1 rounded-full">전체</span>
+            </div>
+            <div class="text-2xl font-700" id="stat-total">—</div>
+            <div class="text-xs text-graytext mt-1">전체 상담 신청</div>
+          </div>
+          <div class="stat-card bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 bg-yellow-100 rounded-xl flex items-center justify-center">
+                <i class="fas fa-bell text-yellow-600"></i>
+              </div>
+              <span class="text-xs text-graytext bg-yellow-50 px-2 py-1 rounded-full">미처리</span>
+            </div>
+            <div class="text-2xl font-700 text-yellow-600" id="stat-new">—</div>
+            <div class="text-xs text-graytext mt-1">신규 (처리 필요)</div>
+          </div>
+          <div class="stat-card bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
+                <i class="fas fa-check-circle text-green-600"></i>
+              </div>
+              <span class="text-xs text-graytext bg-green-50 px-2 py-1 rounded-full">확정</span>
+            </div>
+            <div class="text-2xl font-700 text-green-600" id="stat-reserved">—</div>
+            <div class="text-xs text-graytext mt-1">예약 확정</div>
+          </div>
+          <div class="stat-card bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
+                <i class="fas fa-trophy text-purple-600"></i>
+              </div>
+              <span class="text-xs text-graytext bg-purple-50 px-2 py-1 rounded-full">완료</span>
+            </div>
+            <div class="text-2xl font-700 text-purple-600" id="stat-completed">—</div>
+            <div class="text-xs text-graytext mt-1">촬영 완료</div>
+          </div>
+        </div>
+
+        <!-- 최근 상담 + 빠른 현황 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- 최근 상담 5건 -->
+          <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+              <h3 class="font-700 text-sm">최근 상담 신청</h3>
+              <button onclick="switchSection('consultations',document.querySelector('[onclick*=consultations]'))"
+                      class="text-gold text-xs hover:underline">전체 보기</button>
+            </div>
+            <div id="recent-list" class="divide-y divide-gray-50">
+              <div class="p-8 text-center text-graytext text-sm"><div class="loader mx-auto mb-3"></div>불러오는 중...</div>
+            </div>
+          </div>
+          <!-- 패키지 분포 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+            <h3 class="font-700 text-sm mb-4">패키지 분포</h3>
+            <div class="chart-wrap"><canvas id="pkg-chart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- 서비스 유형 차트 + 유입 경로 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+            <h3 class="font-700 text-sm mb-4">서비스 유형 분포</h3>
+            <div class="chart-wrap"><canvas id="svc-chart"></canvas></div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+            <h3 class="font-700 text-sm mb-4">유입 경로</h3>
+            <div id="referral-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- 베뉴 인기 순위 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+          <h3 class="font-700 text-sm mb-4">베뉴별 상담 집계</h3>
+          <div id="venue-rank" class="grid grid-cols-2 md:grid-cols-5 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- ============ 상담 목록 ============ -->
+      <div id="section-consultations" class="section-content space-y-4">
+        <!-- 검색 & 필터 & 액션 -->
+        <div id="action-bar" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
+          <div class="flex flex-wrap gap-3 items-center">
+            <div class="relative flex-1 min-w-48">
+              <input type="text" id="search-input" placeholder="이름, 연락처, 베뉴 검색..."
+                class="adm-input w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm pl-9"
+                oninput="filterAndRender()">
+              <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 text-sm"></i>
+            </div>
+            <select id="filter-status" onchange="filterAndRender()"
+              class="adm-input border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+              <option value="">전체 상태</option>
+              <option value="new">신규</option>
+              <option value="contacted">연락 완료</option>
+              <option value="reserved">예약 확정</option>
+              <option value="completed">촬영 완료</option>
+              <option value="cancelled">취소</option>
+            </select>
+            <select id="filter-service" onchange="filterAndRender()"
+              class="adm-input border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+              <option value="">전체 서비스</option>
+              <option value="웨딩스냅">웨딩스냅</option>
+              <option value="가족촬영">가족촬영</option>
+              <option value="리마인드웨딩">리마인드웨딩</option>
+            </select>
+            <select id="filter-pkg" onchange="filterAndRender()"
+              class="adm-input border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+              <option value="">전체 패키지</option>
+              <option value="Classic">Classic</option>
+              <option value="Premium">Premium</option>
+              <option value="Signature">Signature</option>
+            </select>
+            <button onclick="exportCSV()" class="flex items-center gap-2 bg-green-50 hover:bg-green-100 text-green-700 font-700 px-4 py-2.5 rounded-xl text-sm transition-colors border border-green-200">
+              <i class="fas fa-file-csv"></i>CSV 내보내기
+            </button>
+            <button onclick="exportExcel()" class="flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-700 font-700 px-4 py-2.5 rounded-xl text-sm transition-colors border border-blue-200">
+              <i class="fas fa-file-excel"></i>엑셀 다운로드
+            </button>
+          </div>
+          <div class="mt-2 flex items-center gap-3 text-xs text-graytext">
+            <span id="result-count">총 0건</span>
+            <button onclick="clearFilters()" class="text-gold hover:underline">필터 초기화</button>
+          </div>
+        </div>
+
+        <!-- 테이블 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          <div class="table-wrap">
+            <table class="w-full text-sm min-w-[900px]">
+              <thead class="bg-gray-50 border-b border-gray-100">
+                <tr>
+                  <th class="text-left px-4 py-3 font-600 text-graytext w-8"><input type="checkbox" id="select-all" onchange="toggleSelectAll(this)" class="accent-gold"></th>
+                  <th class="text-left px-4 py-3 font-600 text-graytext cursor-pointer hover:text-gold" onclick="sortBy('created_at')">신청일 <i class="fas fa-sort text-xs"></i></th>
+                  <th class="text-left px-4 py-3 font-600 text-graytext">이름</th>
+                  <th class="text-left px-4 py-3 font-600 text-graytext">연락처</th>
+                  <th class="text-left px-4 py-3 font-600 text-graytext">예식일</th>
+                  <th class="text-left px-4 py-3 font-600 text-graytext">베뉴</th>
+                  <th class="text-left px-4 py-3 font-600 text-graytext">서비스</th>
+                  <th class="text-left px-4 py-3 font-600 text-graytext">패키지</th>
+                  <th class="text-left px-4 py-3 font-600 text-graytext">예산</th>
+                  <th class="text-left px-4 py-3 font-600 text-graytext">상태</th>
+                  <th class="text-left px-4 py-3 font-600 text-graytext">액션</th>
+                </tr>
+              </thead>
+              <tbody id="table-body">
+                <tr><td colspan="11" class="text-center py-12 text-graytext">
+                  <div class="loader mx-auto mb-3"></div><p>데이터를 불러오는 중...</p>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- 페이지네이션 -->
+          <div id="pagination" class="px-4 py-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3"></div>
+        </div>
+
+        <!-- 선택 항목 일괄 처리 -->
+        <div id="bulk-action" class="hidden bg-charcoal text-white rounded-2xl p-4 flex flex-wrap items-center gap-3">
+          <span id="selected-count" class="text-sm font-700">0건 선택됨</span>
+          <select id="bulk-status" class="border border-white/30 rounded-lg px-3 py-1.5 text-sm bg-charcoal text-white">
+            <option value="">상태 변경...</option>
+            <option value="contacted">연락 완료</option>
+            <option value="reserved">예약 확정</option>
+            <option value="completed">촬영 완료</option>
+            <option value="cancelled">취소</option>
+          </select>
+          <button onclick="bulkUpdateStatus()" class="bg-gold hover:bg-gold-dark text-white font-700 px-4 py-1.5 rounded-lg text-sm transition-colors">일괄 적용</button>
+          <button onclick="bulkDelete()" class="bg-red-600 hover:bg-red-700 text-white font-700 px-4 py-1.5 rounded-lg text-sm transition-colors">선택 삭제</button>
+          <button onclick="clearSelection()" class="text-white/50 hover:text-white text-sm ml-auto">취소</button>
+        </div>
+      </div>
+
+      <!-- ============ 통계 분석 ============ -->
+      <div id="section-stats" class="section-content space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- 월별 추이 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+            <h3 class="font-700 text-sm mb-4"><i class="fas fa-chart-line text-gold mr-2"></i>월별 상담 신청 추이</h3>
+            <div class="chart-wrap"><canvas id="monthly-chart"></canvas></div>
+          </div>
+          <!-- 상태 도넛 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+            <h3 class="font-700 text-sm mb-4"><i class="fas fa-chart-pie text-gold mr-2"></i>상태별 분포</h3>
+            <div class="chart-wrap"><canvas id="status-chart"></canvas></div>
+          </div>
+        </div>
+        <!-- KPI 테이블 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+          <h3 class="font-700 text-sm mb-4"><i class="fas fa-table text-gold mr-2"></i>주요 지표 요약</h3>
+          <div id="kpi-table" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+        </div>
+        <!-- 베뉴별 상세 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+          <h3 class="font-700 text-sm mb-4"><i class="fas fa-building text-gold mr-2"></i>베뉴별 상담 현황</h3>
+          <div id="venue-stats" class="table-wrap">
+            <table class="w-full text-sm min-w-[480px]">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="text-left px-4 py-2.5 font-600 text-graytext">베뉴</th>
+                  <th class="text-center px-4 py-2.5 font-600 text-graytext">신청</th>
+                  <th class="text-center px-4 py-2.5 font-600 text-graytext">확정</th>
+                  <th class="text-center px-4 py-2.5 font-600 text-graytext">완료</th>
+                  <th class="text-center px-4 py-2.5 font-600 text-graytext">전환율</th>
+                </tr>
+              </thead>
+              <tbody id="venue-stats-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ 설정 ============ -->
+      <div id="section-settings" class="section-content space-y-5 max-w-2xl">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <h3 class="font-700 text-base mb-5"><i class="fas fa-key text-gold mr-2"></i>EmailJS 설정</h3>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-700 mb-1.5">Service ID</label>
+              <input id="cfg-service" type="text" placeholder="service_xxxxxxx"
+                class="adm-input w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm">
+            </div>
+            <div>
+              <label class="block text-sm font-700 mb-1.5">Template ID</label>
+              <input id="cfg-template" type="text" placeholder="template_xxxxxxx"
+                class="adm-input w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm">
+            </div>
+            <div>
+              <label class="block text-sm font-700 mb-1.5">Public Key</label>
+              <input id="cfg-pubkey" type="text" placeholder="xxxxxxxxxxxxxxxxxxxxxx"
+                class="adm-input w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm">
+            </div>
+            <div class="bg-blue-50 rounded-xl p-4 text-sm text-blue-700">
+              <p class="font-700 mb-2">📋 EmailJS Template 변수 목록</p>
+              <p class="text-xs leading-relaxed font-mono">
+                {{client_name}}, {{client_phone}}, {{client_email}},<br>
+                {{wedding_date}}, {{venue}}, {{service_type}},<br>
+                {{package_type}}, {{budget}}, {{memo}},<br>
+                {{submit_time}}, {{admin_link}}
+              </p>
+            </div>
+            <button onclick="saveEmailConfig()" class="bg-gold hover:bg-gold-dark text-white font-700 px-6 py-2.5 rounded-xl text-sm transition-colors">
+              <i class="fas fa-save mr-2"></i>설정 저장
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <h3 class="font-700 text-base mb-5"><i class="fas fa-comment text-gold mr-2"></i>카카오 알림 설정</h3>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-700 mb-1.5">Zapier Webhook URL</label>
+              <input id="cfg-webhook" type="url" placeholder="https://hooks.zapier.com/hooks/catch/..."
+                class="adm-input w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm">
+            </div>
+            <div class="bg-yellow-50 rounded-xl p-4 text-sm text-yellow-800">
+              <p class="font-700 mb-1">⚡ Zapier 연동 방법</p>
+              <ol class="text-xs space-y-1 list-decimal ml-4">
+                <li>zapier.com → New Zap → Trigger: Webhooks (Catch Hook)</li>
+                <li>Action: KakaoTalk Channel 또는 KakaoTalk Message</li>
+                <li>Webhook URL을 위 필드에 붙여넣기</li>
+              </ol>
+            </div>
+            <button onclick="saveWebhookConfig()" class="bg-gold hover:bg-gold-dark text-white font-700 px-6 py-2.5 rounded-xl text-sm transition-colors">
+              <i class="fas fa-save mr-2"></i>설정 저장
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <h3 class="font-700 text-base mb-5"><i class="fas fa-shield text-gold mr-2"></i>비밀번호 변경</h3>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-700 mb-1.5">현재 비밀번호</label>
+              <input id="pw-current" type="password" class="adm-input w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm">
+            </div>
+            <div>
+              <label class="block text-sm font-700 mb-1.5">새 비밀번호</label>
+              <input id="pw-new" type="password" class="adm-input w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm">
+            </div>
+            <button onclick="changePassword()" class="bg-charcoal hover:bg-gray-700 text-white font-700 px-6 py-2.5 rounded-xl text-sm transition-colors">
+              비밀번호 변경
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ================================================================
+     상담 상세 모달
+================================================================ -->
+<div id="detail-modal" class="fixed inset-0 z-[150] modal-overlay bg-black/60 items-center justify-center p-4">
+  <div class="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+    <div class="flex items-center justify-between px-6 py-5 border-b border-gray-100">
+      <h3 class="font-serif-kr font-700 text-xl" id="detail-name">상담 상세</h3>
+      <button onclick="closeDetail()" class="w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition-colors">
+        <i class="fas fa-times text-graytext text-sm"></i>
+      </button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-6">
+      <div id="detail-body" class="space-y-4"></div>
+    </div>
+    <div class="px-6 py-4 border-t border-gray-100 flex flex-wrap gap-3">
+      <select id="detail-status-select" class="adm-input border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white flex-1">
+        <option value="new">신규</option>
+        <option value="contacted">연락 완료</option>
+        <option value="reserved">예약 확정</option>
+        <option value="completed">촬영 완료</option>
+        <option value="cancelled">취소</option>
+      </select>
+      <button onclick="updateDetailStatus()" class="bg-gold hover:bg-gold-dark text-white font-700 px-5 py-2 rounded-xl text-sm transition-colors">상태 저장</button>
+      <button onclick="deleteFromDetail()" class="bg-red-50 hover:bg-red-100 text-red-600 font-700 px-4 py-2 rounded-xl text-sm transition-colors border border-red-200">삭제</button>
+      <button onclick="closeDetail()" class="text-graytext font-700 px-4 py-2 rounded-xl text-sm hover:bg-gray-50">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 삭제 확인 모달 -->
+<div id="confirm-modal" class="fixed inset-0 z-[200] modal-overlay bg-black/60 items-center justify-center p-4">
+  <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl p-6">
+    <div class="text-center mb-5">
+      <div class="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3">
+        <i class="fas fa-trash text-red-500 text-xl"></i>
+      </div>
+      <h3 class="font-700 text-base" id="confirm-title">삭제하시겠습니까?</h3>
+      <p class="text-graytext text-sm mt-2" id="confirm-msg">이 작업은 되돌릴 수 없습니다.</p>
+    </div>
+    <div class="flex gap-3">
+      <button onclick="closeConfirm()" class="flex-1 border border-gray-200 font-700 py-2.5 rounded-xl text-sm hover:bg-gray-50">취소</button>
+      <button id="confirm-ok-btn" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-700 py-2.5 rounded-xl text-sm transition-colors">삭제</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     JAVASCRIPT
+================================================================ -->
+<script>
+// ============================================================
+// 인증
+// ============================================================
+const ADMIN_CREDS = { id: 'admin', pw: 'sagye2024' };
+let currentAdminPw = localStorage.getItem('adm_pw') || ADMIN_CREDS.pw;
+
+function doLogin() {
+  const id = document.getElementById('login-id').value.trim();
+  const pw = document.getElementById('login-pw').value;
+  const err = document.getElementById('login-error');
+  if (id === ADMIN_CREDS.id && pw === currentAdminPw) {
+    err.classList.add('hidden');
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('admin-app').classList.remove('hidden');
+    loadAll();
+  } else {
+    err.classList.remove('hidden');
+    document.getElementById('login-pw').value = '';
+  }
+}
+
+function doLogout() {
+  document.getElementById('admin-app').classList.add('hidden');
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('login-pw').value = '';
+}
+
+function togglePwVis() {
+  const input = document.getElementById('login-pw');
+  const eye   = document.getElementById('pw-eye');
+  if (input.type === 'password') { input.type='text';     eye.className='fas fa-eye-slash text-sm'; }
+  else                           { input.type='password'; eye.className='fas fa-eye text-sm'; }
+}
+
+function changePassword() {
+  const cur  = document.getElementById('pw-current').value;
+  const newp = document.getElementById('pw-new').value;
+  if (cur !== currentAdminPw) { showToast('❌ 현재 비밀번호가 틀렸습니다', 'error'); return; }
+  if (newp.length < 6)        { showToast('❌ 새 비밀번호는 6자 이상이어야 합니다', 'error'); return; }
+  currentAdminPw = newp;
+  localStorage.setItem('adm_pw', newp);
+  showToast('✅ 비밀번호가 변경되었습니다');
+  document.getElementById('pw-current').value = '';
+  document.getElementById('pw-new').value = '';
+}
+
+// ============================================================
+// 섹션 전환
+// ============================================================
+const SECTION_TITLES = {
+  dashboard: ['대시보드', '오늘의 현황'],
+  consultations: ['상담 목록', '전체 상담 신청 관리'],
+  stats: ['통계 분석', '월별·베뉴별 데이터'],
+  settings: ['설정', 'EmailJS & 알림 설정'],
+};
+
+function switchSection(name, btn) {
+  document.querySelectorAll('.section-content').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => {
+    b.classList.remove('active');
+    b.classList.add('text-white/60');
+  });
+  document.getElementById('section-' + name).classList.add('active');
+  if (btn) { btn.classList.add('active'); btn.classList.remove('text-white/60'); }
+  const t = SECTION_TITLES[name] || [name, ''];
+  document.getElementById('section-title').textContent = t[0];
+  document.getElementById('section-sub').textContent   = t[1];
+  // 통계 섹션 진입 시 차트 빌드
+  if (name === 'stats') buildStatsCharts();
+}
+
+// ============================================================
+// Supabase 초기화
+// ============================================================
+let supabaseClient = null;
+(function initSupabase() {
+  try {
+    if (typeof supabase !== 'undefined' &&
+        SUPABASE_CONFIG.url !== 'https://YOUR_PROJECT_ID.supabase.co') {
+      supabaseClient = supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+      console.log('[Supabase Admin] 연결 완료');
+    } else {
+      console.warn('[Supabase Admin] config.js 에서 URL과 키를 설정해 주세요. (폴백: Table API 사용)');
+    }
+  } catch(e) { console.error('[Supabase Admin] 초기화 오류:', e); }
+})();
+
+// ============================================================
+// 데이터 로드
+// ============================================================
+let allData = [];
+let filteredData = [];
+let currentPage2 = 1;
+const PAGE_SIZE = 15;
+let sortField = 'created_at';
+let sortAsc   = false;
+let chartPkg, chartSvc, chartMonthly, chartStatus;
+let currentDetailId = null;
+let confirmCallback = null;
+let selectedIds = new Set();
+
+async function loadAll() {
+  try {
+    let collected = [];
+
+    if (supabaseClient) {
+      // ── Supabase 모드 ──────────────────────────────────────
+      const { data, error } = await supabaseClient
+        .from('consultations')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(1000);
+      if (error) throw error;
+      collected = data || [];
+    } else {
+      // ── 폴백: 현재 플랫폼 Table API ───────────────────────
+      let page = 1;
+      while (true) {
+        const res = await fetch(`tables/consultations?page=${page}&limit=100`);
+        if (!res.ok) break;
+        const json = await res.json();
+        if (!json.data || !json.data.length) break;
+        collected = collected.concat(json.data);
+        if (collected.length >= json.total) break;
+        page++;
+      }
+      collected.sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
+    }
+
+    allData = collected;
+    filterAndRender();
+    updateDashboard();
+    document.getElementById('last-updated').textContent = '업데이트: ' + new Date().toLocaleTimeString('ko-KR');
+  } catch(e) {
+    console.error('loadAll error:', e);
+    showToast('⚠️ 데이터 로드 실패 - 네트워크를 확인하세요', 'error');
+  }
+}
+
+// ============================================================
+// 대시보드 업데이트
+// ============================================================
+function updateDashboard() {
+  const total     = allData.length;
+  const newC      = allData.filter(d => d.status === 'new').length;
+  const reserved  = allData.filter(d => d.status === 'reserved').length;
+  const completed = allData.filter(d => d.status === 'completed').length;
+
+  document.getElementById('stat-total').textContent     = total;
+  document.getElementById('stat-new').textContent       = newC;
+  document.getElementById('stat-reserved').textContent  = reserved;
+  document.getElementById('stat-completed').textContent = completed;
+
+  // 신규 뱃지
+  const badge = document.getElementById('new-badge');
+  if (newC > 0) { badge.textContent = newC; badge.classList.remove('hidden'); }
+  else           badge.classList.add('hidden');
+
+  // 최근 5건
+  renderRecentList(allData.slice(0, 5));
+
+  // 패키지 차트
+  buildPkgChart();
+  buildSvcChart();
+  buildReferralList();
+  buildVenueRank();
+}
+
+function renderRecentList(items) {
+  const el = document.getElementById('recent-list');
+  if (!items.length) {
+    el.innerHTML = '<div class="p-6 text-center text-graytext text-sm">신청된 상담이 없습니다</div>';
+    return;
+  }
+  el.innerHTML = items.map(r => `
+    <div class="flex items-center justify-between px-5 py-3 hover:bg-gray-50 transition-colors cursor-pointer" onclick="openDetail('${r.id}')">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-gold/20 flex items-center justify-center text-gold text-xs font-700 shrink-0">
+          ${(r.name||'?').charAt(0)}
+        </div>
+        <div>
+          <p class="text-sm font-700">${esc(r.name||'—')} <span class="text-xs text-graytext font-400">${esc(r.venue||'베뉴 미정')}</span></p>
+          <p class="text-xs text-graytext">${r.wedding_date||'—'} · ${r.service_type||'—'}</p>
+        </div>
+      </div>
+      <span class="badge-${r.status||'new'} text-xs px-2.5 py-1 rounded-full font-600 shrink-0">${statusLabel(r.status)}</span>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// 차트들
+// ============================================================
+function buildPkgChart() {
+  const pkgCounts = { Classic:0, Premium:0, Signature:0, '미정':0 };
+  allData.forEach(d => {
+    const p = d.package_type || '미정';
+    pkgCounts[p] = (pkgCounts[p]||0) + 1;
+  });
+  const labels = Object.keys(pkgCounts);
+  const values = Object.values(pkgCounts);
+  const ctx = document.getElementById('pkg-chart');
+  if (!ctx) return;
+  if (chartPkg) chartPkg.destroy();
+  chartPkg = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets:[{ data: values, backgroundColor:['#C5A47E','#2C2C2C','#A8855A','#D1D5DB'], borderWidth:2, borderColor:'#fff' }]
+    },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{size:11} } } } }
+  });
+}
+
+function buildSvcChart() {
+  const svcCounts = { '웨딩스냅':0, '가족촬영':0, '리마인드웨딩':0 };
+  allData.forEach(d => {
+    const s = d.service_type || '웨딩스냅';
+    svcCounts[s] = (svcCounts[s]||0)+1;
+  });
+  const ctx = document.getElementById('svc-chart');
+  if (!ctx) return;
+  if (chartSvc) chartSvc.destroy();
+  chartSvc = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: Object.keys(svcCounts),
+      datasets:[{ label:'신청 수', data: Object.values(svcCounts),
+        backgroundColor:['#C5A47E','#2C2C2C','#A8855A'], borderRadius:8 }]
+    },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } },
+      scales:{ y:{ beginAtZero:true, ticks:{ stepSize:1 } } } }
+  });
+}
+
+function buildReferralList() {
+  const ref = {};
+  allData.forEach(d => { const r = d.referral||'기타'; ref[r]=(ref[r]||0)+1; });
+  const sorted = Object.entries(ref).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const max = sorted[0]?.[1] || 1;
+  const el = document.getElementById('referral-list');
+  if (!el) return;
+  el.innerHTML = sorted.map(([k,v]) => `
+    <div>
+      <div class="flex justify-between text-xs mb-1"><span class="font-500">${esc(k)}</span><span class="text-graytext">${v}건</span></div>
+      <div class="bg-gray-100 rounded-full h-2"><div class="bg-gold h-2 rounded-full" style="width:${Math.round(v/max*100)}%"></div></div>
+    </div>
+  `).join('');
+}
+
+function buildVenueRank() {
+  const venueCount = {};
+  allData.forEach(d => { const v = d.venue||'미정'; venueCount[v]=(venueCount[v]||0)+1; });
+  const sorted = Object.entries(venueCount).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const el = document.getElementById('venue-rank');
+  if (!el) return;
+  el.innerHTML = sorted.map(([v,c], i) => `
+    <div class="bg-ivory rounded-xl p-3 text-center border border-gold/10 hover:border-gold/30 transition-colors">
+      <div class="text-xs text-graytext mb-1">#${i+1}</div>
+      <div class="font-700 text-sm truncate">${esc(v)}</div>
+      <div class="text-gold font-700 text-lg">${c}</div>
+      <div class="text-xs text-graytext">건</div>
+    </div>
+  `).join('');
+}
+
+function buildStatsCharts() {
+  // 월별 추이
+  const monthly = {};
+  allData.forEach(d => {
+    if (!d.created_at) return;
+    const dt = new Date(d.created_at);
+    const key = `${dt.getFullYear()}.${String(dt.getMonth()+1).padStart(2,'0')}`;
+    monthly[key] = (monthly[key]||0)+1;
+  });
+  const sortedMonths = Object.keys(monthly).sort().slice(-6);
+  const ctx1 = document.getElementById('monthly-chart');
+  if (ctx1) {
+    if (chartMonthly) chartMonthly.destroy();
+    chartMonthly = new Chart(ctx1, {
+      type:'line',
+      data:{
+        labels: sortedMonths,
+        datasets:[{ label:'상담 신청',
+          data: sortedMonths.map(k=>monthly[k]||0),
+          borderColor:'#C5A47E', backgroundColor:'rgba(197,164,126,.1)',
+          fill:true, tension:.4, pointBackgroundColor:'#C5A47E', pointRadius:5 }]
+      },
+      options:{ responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ display:false } },
+        scales:{ y:{ beginAtZero:true, ticks:{ stepSize:1 } } } }
+    });
+  }
+
+  // 상태 도넛
+  const statusMap = { new:'신규', contacted:'연락완료', reserved:'예약확정', completed:'촬영완료', cancelled:'취소' };
+  const statusCount = {};
+  allData.forEach(d => { const s=d.status||'new'; statusCount[s]=(statusCount[s]||0)+1; });
+  const ctx2 = document.getElementById('status-chart');
+  if (ctx2) {
+    if (chartStatus) chartStatus.destroy();
+    chartStatus = new Chart(ctx2, {
+      type:'doughnut',
+      data:{
+        labels: Object.keys(statusCount).map(k=>statusMap[k]||k),
+        datasets:[{ data: Object.values(statusCount),
+          backgroundColor:['#FCD34D','#60A5FA','#34D399','#A78BFA','#F87171'],
+          borderWidth:2, borderColor:'#fff' }]
+      },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{size:11} } } } }
+    });
+  }
+
+  // KPI 테이블
+  const kpiEl = document.getElementById('kpi-table');
+  if (kpiEl) {
+    const total = allData.length;
+    const convRate = total>0 ? Math.round(allData.filter(d=>d.status==='reserved'||d.status==='completed').length/total*100) : 0;
+    const thisMonth = new Date(); thisMonth.setDate(1); thisMonth.setHours(0,0,0,0);
+    const thisMonthCount = allData.filter(d=>d.created_at && d.created_at >= thisMonth.getTime()).length;
+    kpiEl.innerHTML = [
+      { label:'전체 상담', value: total+'건', icon:'users', color:'blue' },
+      { label:'이번달 신규', value: thisMonthCount+'건', icon:'calendar', color:'green' },
+      { label:'예약 전환율', value: convRate+'%', icon:'percent', color:'gold' },
+      { label:'완료된 촬영', value: allData.filter(d=>d.status==='completed').length+'건', icon:'camera', color:'purple' },
+    ].map(k => `
+      <div class="text-center bg-${k.color==='gold'?'amber':''+k.color}-50 rounded-xl p-5 border border-${k.color==='gold'?'amber':k.color}-100">
+        <i class="fas fa-${k.icon} text-${k.color==='gold'?'amber':k.color}-500 text-xl mb-2 block"></i>
+        <div class="text-2xl font-700">${k.value}</div>
+        <div class="text-xs text-graytext mt-1">${k.label}</div>
+      </div>
+    `).join('');
+  }
+
+  // 베뉴별 통계 테이블
+  const venueData = {};
+  allData.forEach(d => {
+    const v = d.venue || '미정';
+    if (!venueData[v]) venueData[v] = { total:0, reserved:0, completed:0 };
+    venueData[v].total++;
+    if (d.status==='reserved')  venueData[v].reserved++;
+    if (d.status==='completed') venueData[v].completed++;
+  });
+  const vbEl = document.getElementById('venue-stats-body');
+  if (vbEl) {
+    vbEl.innerHTML = Object.entries(venueData)
+      .sort((a,b)=>b[1].total-a[1].total)
+      .map(([v,c]) => `
+        <tr class="border-b border-gray-50 hover:bg-gray-50 transition-colors">
+          <td class="px-4 py-3 font-500">${esc(v)}</td>
+          <td class="px-4 py-3 text-center">${c.total}</td>
+          <td class="px-4 py-3 text-center text-green-600 font-500">${c.reserved}</td>
+          <td class="px-4 py-3 text-center text-purple-600 font-500">${c.completed}</td>
+          <td class="px-4 py-3 text-center">
+            <span class="text-gold font-700">${c.total>0?Math.round((c.reserved+c.completed)/c.total*100):0}%</span>
+          </td>
+        </tr>
+      `).join('');
+  }
+}
+
+// ============================================================
+// 필터 & 렌더
+// ============================================================
+function filterAndRender() {
+  const q    = (document.getElementById('search-input')||{}).value?.toLowerCase()||'';
+  const st   = (document.getElementById('filter-status')||{}).value||'';
+  const svc  = (document.getElementById('filter-service')||{}).value||'';
+  const pkg  = (document.getElementById('filter-pkg')||{}).value||'';
+
+  filteredData = allData.filter(d => {
+    const matchQ   = !q || [d.name,d.phone,d.venue,d.email].some(v=>(v||'').toLowerCase().includes(q));
+    const matchSt  = !st  || d.status === st;
+    const matchSvc = !svc || d.service_type === svc;
+    const matchPkg = !pkg || (d.package_type||'').toLowerCase().includes(pkg.toLowerCase());
+    return matchQ && matchSt && matchSvc && matchPkg;
+  });
+
+  // 정렬
+  filteredData.sort((a,b) => {
+    let va = a[sortField] ?? 0, vb = b[sortField] ?? 0;
+    if (typeof va === 'string') va = va.toLowerCase();
+    if (typeof vb === 'string') vb = vb.toLowerCase();
+    return sortAsc ? (va>vb?1:-1) : (va<vb?1:-1);
+  });
+
+  const countEl = document.getElementById('result-count');
+  if (countEl) countEl.textContent = `총 ${filteredData.length}건`;
+
+  currentPage2 = 1;
+  renderTable();
+}
+
+function sortBy(field) {
+  if (sortField === field) sortAsc = !sortAsc;
+  else { sortField = field; sortAsc = false; }
+  filterAndRender();
+}
+
+function clearFilters() {
+  ['search-input','filter-status','filter-service','filter-pkg'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  filterAndRender();
+}
+
+// ============================================================
+// 테이블 렌더
+// ============================================================
+function renderTable() {
+  const tbody = document.getElementById('table-body');
+  if (!tbody) return;
+
+  const start = (currentPage2-1)*PAGE_SIZE;
+  const slice = filteredData.slice(start, start+PAGE_SIZE);
+
+  if (!slice.length) {
+    tbody.innerHTML = `<tr><td colspan="11" class="text-center py-12 text-graytext text-sm">
+      <i class="fas fa-inbox text-4xl text-gray-200 mb-3 block"></i>데이터가 없습니다
+    </td></tr>`;
+  } else {
+    tbody.innerHTML = slice.map(r => `
+      <tr class="tr-hover border-b border-gray-50" data-id="${r.id}">
+        <td class="px-4 py-3"><input type="checkbox" class="row-check accent-gold" value="${r.id}" onchange="updateSelection()"></td>
+        <td class="px-4 py-3 text-xs text-graytext whitespace-nowrap">${formatDate(r.created_at)}</td>
+        <td class="px-4 py-3 font-600 cursor-pointer hover:text-gold transition-colors" onclick="openDetail('${r.id}')">${esc(r.name||'—')}</td>
+        <td class="px-4 py-3 text-sm"><a href="tel:${r.phone||''}" class="hover:text-gold transition-colors">${esc(r.phone||'—')}</a></td>
+        <td class="px-4 py-3 text-sm text-graytext whitespace-nowrap">${esc(r.wedding_date||'—')}</td>
+        <td class="px-4 py-3 text-sm font-500">${esc(r.venue||'미정')}</td>
+        <td class="px-4 py-3 text-xs">${esc(r.service_type||'—')}</td>
+        <td class="px-4 py-3 text-xs">${esc(r.package_type||'미정')}</td>
+        <td class="px-4 py-3 text-xs text-graytext">${esc(r.budget||'—')}</td>
+        <td class="px-4 py-3">
+          <select onchange="quickUpdateStatus('${r.id}',this.value)"
+            class="badge-${r.status||'new'} text-xs px-2 py-1 rounded-full font-600 cursor-pointer border-0 outline-none appearance-none">
+            <option value="new"       ${r.status==='new'?'selected':''}>신규</option>
+            <option value="contacted" ${r.status==='contacted'?'selected':''}>연락완료</option>
+            <option value="reserved"  ${r.status==='reserved'?'selected':''}>예약확정</option>
+            <option value="completed" ${r.status==='completed'?'selected':''}>촬영완료</option>
+            <option value="cancelled" ${r.status==='cancelled'?'selected':''}>취소</option>
+          </select>
+        </td>
+        <td class="px-4 py-3">
+          <div class="flex gap-2">
+            <button onclick="openDetail('${r.id}')" class="text-gold hover:text-gold-dark text-xs px-2.5 py-1 rounded-lg bg-gold/10 hover:bg-gold/20 transition-colors" title="상세보기">
+              <i class="fas fa-eye"></i>
+            </button>
+            <button onclick="confirmDelete('${r.id}','${esc(r.name||'')}')" class="text-red-400 hover:text-red-600 text-xs px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 transition-colors" title="삭제">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  renderPagination();
+}
+
+// ============================================================
+// 페이지네이션
+// ============================================================
+function renderPagination() {
+  const total = filteredData.length;
+  const pages = Math.ceil(total / PAGE_SIZE);
+  const el = document.getElementById('pagination');
+  if (!el) return;
+  el.innerHTML = `
+    <span class="text-xs text-graytext">${(currentPage2-1)*PAGE_SIZE+1}–${Math.min(currentPage2*PAGE_SIZE,total)} / ${total}건</span>
+    <div class="flex gap-1">
+      <button onclick="goPage(${currentPage2-1})" ${currentPage2===1?'disabled':''} class="px-3 py-1.5 rounded-lg text-sm border border-gray-200 hover:border-gold hover:text-gold disabled:opacity-30 disabled:cursor-not-allowed transition-colors">‹</button>
+      ${Array.from({length:Math.min(pages,7)},(_,i)=>{
+        const p=i+Math.max(1,currentPage2-3);
+        if(p>pages)return'';
+        return`<button onclick="goPage(${p})" class="px-3 py-1.5 rounded-lg text-sm border ${p===currentPage2?'bg-gold text-white border-gold':'border-gray-200 hover:border-gold hover:text-gold'} transition-colors">${p}</button>`;
+      }).join('')}
+      <button onclick="goPage(${currentPage2+1})" ${currentPage2===pages?'disabled':''} class="px-3 py-1.5 rounded-lg text-sm border border-gray-200 hover:border-gold hover:text-gold disabled:opacity-30 disabled:cursor-not-allowed transition-colors">›</button>
+    </div>
+  `;
+}
+
+function goPage(p) {
+  const pages = Math.ceil(filteredData.length / PAGE_SIZE);
+  if (p < 1 || p > pages) return;
+  currentPage2 = p;
+  renderTable();
+}
+
+// ============================================================
+// 상태 업데이트
+// ============================================================
+async function quickUpdateStatus(id, status) {
+  try {
+    if (supabaseClient) {
+      const { error } = await supabaseClient
+        .from('consultations')
+        .update({ status })
+        .eq('id', id);
+      if (error) throw error;
+    } else {
+      await fetch(`tables/consultations/${id}`, {
+        method: 'PATCH',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ status })
+      });
+    }
+    const item = allData.find(d => d.id === id);
+    if (item) item.status = status;
+    showToast('✅ 상태가 변경되었습니다');
+    updateDashboard();
+  } catch(e) { showToast('⚠️ 상태 변경 실패', 'error'); }
+}
+
+// ============================================================
+// 상세 모달
+// ============================================================
+function openDetail(id) {
+  const r = allData.find(d=>d.id===id);
+  if (!r) return;
+  currentDetailId = id;
+
+  document.getElementById('detail-name').textContent = (r.name||'—') + ' 상담 상세';
+  document.getElementById('detail-status-select').value = r.status||'new';
+
+  const fields = [
+    ['신청일시', formatDate(r.created_at), 'clock'],
+    ['이름', r.name, 'user'],
+    ['연락처', r.phone, 'phone'],
+    ['이메일', r.email, 'envelope'],
+    ['예식일', r.wedding_date, 'calendar'],
+    ['베뉴', r.venue, 'building'],
+    ['서비스 종류', r.service_type, 'camera'],
+    ['패키지', r.package_type, 'box'],
+    ['예산', r.budget, 'won-sign'],
+    ['유입 경로', r.referral, 'map-marker'],
+  ];
+
+  document.getElementById('detail-body').innerHTML = `
+    <div class="grid grid-cols-2 gap-3">
+      ${fields.map(([label,val,icon])=>`
+        <div class="bg-gray-50 rounded-xl p-3">
+          <div class="text-xs text-graytext mb-1"><i class="fas fa-${icon} text-gold mr-1.5"></i>${label}</div>
+          <div class="text-sm font-500">${esc(val||'—')}</div>
+        </div>
+      `).join('')}
+    </div>
+    ${r.memo?`
+      <div class="bg-ivory rounded-xl p-4 border-l-4 border-gold">
+        <div class="text-xs text-graytext mb-2"><i class="fas fa-comment text-gold mr-1.5"></i>추가 메모</div>
+        <p class="text-sm leading-relaxed">${esc(r.memo)}</p>
+      </div>
+    `:''}
+    <div class="bg-blue-50 rounded-xl p-3 text-xs text-blue-700">
+      <i class="fas fa-info-circle mr-1.5"></i>ID: ${r.id} · 생성: ${formatDate(r.created_at)} · 수정: ${formatDate(r.updated_at)}
+    </div>
+  `;
+
+  document.getElementById('detail-modal').classList.add('show');
+}
+
+function closeDetail() { document.getElementById('detail-modal').classList.remove('show'); }
+
+async function updateDetailStatus() {
+  const status = document.getElementById('detail-status-select').value;
+  await quickUpdateStatus(currentDetailId, status);
+  filterAndRender();
+  closeDetail();
+}
+
+function deleteFromDetail() {
+  const r = allData.find(d=>d.id===currentDetailId);
+  confirmDelete(currentDetailId, r?.name||'');
+  closeDetail();
+}
+
+// ============================================================
+// 삭제
+// ============================================================
+function confirmDelete(id, name) {
+  document.getElementById('confirm-title').textContent = `"${name}" 상담을 삭제하시겠습니까?`;
+  document.getElementById('confirm-msg').textContent   = '삭제된 데이터는 복구할 수 없습니다.';
+  document.getElementById('confirm-ok-btn').onclick   = () => doDelete(id);
+  document.getElementById('confirm-modal').classList.add('show');
+}
+
+async function doDelete(id) {
+  closeConfirm();
+  try {
+    if (supabaseClient) {
+      const { error } = await supabaseClient
+        .from('consultations')
+        .delete()
+        .eq('id', id);
+      if (error) throw error;
+    } else {
+      await fetch(`tables/consultations/${id}`, { method:'DELETE' });
+    }
+    allData = allData.filter(d => d.id !== id);
+    filterAndRender();
+    updateDashboard();
+    showToast('🗑️ 삭제되었습니다');
+  } catch(e) { showToast('⚠️ 삭제 실패', 'error'); }
+}
+
+function closeConfirm() { document.getElementById('confirm-modal').classList.remove('show'); }
+
+// ============================================================
+// 다중 선택
+// ============================================================
+function toggleSelectAll(cb) {
+  document.querySelectorAll('.row-check').forEach(c => {
+    c.checked = cb.checked;
+    if (cb.checked) selectedIds.add(c.value);
+    else            selectedIds.delete(c.value);
+  });
+  updateBulkBar();
+}
+
+function updateSelection() {
+  selectedIds = new Set();
+  document.querySelectorAll('.row-check:checked').forEach(c => selectedIds.add(c.value));
+  updateBulkBar();
+}
+
+function updateBulkBar() {
+  const bar = document.getElementById('bulk-action');
+  const cnt = document.getElementById('selected-count');
+  if (selectedIds.size > 0) { bar.classList.remove('hidden'); cnt.textContent = `${selectedIds.size}건 선택됨`; }
+  else                        bar.classList.add('hidden');
+}
+
+function clearSelection() {
+  selectedIds.clear();
+  document.querySelectorAll('.row-check').forEach(c => c.checked=false);
+  document.getElementById('select-all').checked = false;
+  updateBulkBar();
+}
+
+async function bulkUpdateStatus() {
+  const status = document.getElementById('bulk-status').value;
+  if (!status) { showToast('⚠️ 변경할 상태를 선택하세요', 'error'); return; }
+  const ids = [...selectedIds];
+  try {
+    if (supabaseClient) {
+      const { error } = await supabaseClient
+        .from('consultations')
+        .update({ status })
+        .in('id', ids);
+      if (error) throw error;
+    } else {
+      await Promise.all(ids.map(id =>
+        fetch(`tables/consultations/${id}`, {
+          method: 'PATCH',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ status })
+        })
+      ));
+    }
+    ids.forEach(id => { const item = allData.find(d => d.id === id); if (item) item.status = status; });
+    clearSelection();
+    filterAndRender();
+    updateDashboard();
+    showToast(`✅ ${ids.length}건 상태 변경 완료`);
+  } catch(e) { showToast('⚠️ 일괄 상태 변경 실패', 'error'); }
+}
+
+async function bulkDelete() {
+  const ids = [...selectedIds];
+  if (!ids.length) return;
+  document.getElementById('confirm-title').textContent = `선택한 ${ids.length}건을 삭제하시겠습니까?`;
+  document.getElementById('confirm-msg').textContent   = '삭제된 데이터는 복구할 수 없습니다.';
+  document.getElementById('confirm-ok-btn').onclick = async () => {
+    closeConfirm();
+    try {
+      if (supabaseClient) {
+        const { error } = await supabaseClient
+          .from('consultations')
+          .delete()
+          .in('id', ids);
+        if (error) throw error;
+      } else {
+        await Promise.all(ids.map(id => fetch(`tables/consultations/${id}`, {method:'DELETE'})));
+      }
+      allData = allData.filter(d => !ids.includes(d.id));
+      clearSelection();
+      filterAndRender();
+      updateDashboard();
+      showToast(`🗑️ ${ids.length}건 삭제 완료`);
+    } catch(e) { showToast('⚠️ 일괄 삭제 실패', 'error'); }
+  };
+  document.getElementById('confirm-modal').classList.add('show');
+}
+
+// ============================================================
+// CSV / Excel 내보내기
+// ============================================================
+function exportCSV() {
+  const headers = ['신청일','이름','연락처','이메일','예식일','베뉴','서비스','패키지','예산','상태','유입경로','메모'];
+  const rows = filteredData.map(r => [
+    formatDate(r.created_at), r.name, r.phone, r.email, r.wedding_date,
+    r.venue, r.service_type, r.package_type, r.budget, statusLabel(r.status),
+    r.referral, (r.memo||'').replace(/,/g,'|').replace(/\n/g,' ')
+  ].map(v=>`"${(v||'').toString().replace(/"/g,'""')}"`).join(','));
+  const bom  = '\uFEFF';
+  const csv  = bom + [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+  downloadBlob(blob, `사계절_상담_${dateStr()}.csv`);
+}
+
+function exportExcel() {
+  const headers = ['신청일','이름','연락처','이메일','예식일','베뉴','서비스','패키지','예산','상태','유입경로','메모'];
+  const rows = filteredData.map(r => [
+    formatDate(r.created_at), r.name, r.phone, r.email, r.wedding_date,
+    r.venue, r.service_type, r.package_type, r.budget, statusLabel(r.status),
+    r.referral, r.memo
+  ]);
+  let tsv = [headers, ...rows].map(r => r.map(v=>(v||'')).join('\t')).join('\n');
+  const bom = '\uFEFF';
+  const blob = new Blob([bom+tsv], {type:'text/tab-separated-values;charset=utf-8;'});
+  downloadBlob(blob, `사계절_상담_${dateStr()}.xls`);
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+
+// ============================================================
+// 설정 저장
+// ============================================================
+function saveEmailConfig() {
+  const cfg = {
+    serviceId:  document.getElementById('cfg-service').value.trim(),
+    templateId: document.getElementById('cfg-template').value.trim(),
+    publicKey:  document.getElementById('cfg-pubkey').value.trim(),
+  };
+  localStorage.setItem('emailjs_cfg', JSON.stringify(cfg));
+  showToast('✅ EmailJS 설정이 저장되었습니다. index.html의 EMAILJS_CONFIG도 업데이트하세요.');
+}
+
+function saveWebhookConfig() {
+  const url = document.getElementById('cfg-webhook').value.trim();
+  localStorage.setItem('kakao_webhook', url);
+  showToast('✅ 카카오 웹훅 URL이 저장되었습니다.');
+}
+
+// ============================================================
+// 유틸
+// ============================================================
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function formatDate(ms) {
+  if (!ms) return '—';
+  const d = new Date(Number(ms));
+  return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+function dateStr() {
+  const d = new Date();
+  return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function statusLabel(s) {
+  return {new:'신규',contacted:'연락완료',reserved:'예약확정',completed:'촬영완료',cancelled:'취소'}[s]||s||'신규';
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, type='success') {
+  const el = document.getElementById('admin-toast');
+  el.textContent = msg;
+  el.style.background = type==='error' ? '#DC2626' : '#2C2C2C';
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 3500);
+}
+
+// ============================================================
+// 설정 로드
+// ============================================================
+function loadSettings() {
+  try {
+    const cfg = JSON.parse(localStorage.getItem('emailjs_cfg')||'{}');
+    if (cfg.serviceId)  document.getElementById('cfg-service').value  = cfg.serviceId;
+    if (cfg.templateId) document.getElementById('cfg-template').value = cfg.templateId;
+    if (cfg.publicKey)  document.getElementById('cfg-pubkey').value   = cfg.publicKey;
+    const wh = localStorage.getItem('kakao_webhook');
+    if (wh) document.getElementById('cfg-webhook').value = wh;
+  } catch(e){}
+}
+
+// ============================================================
+// KEYBOARD
+// ============================================================
+document.addEventListener('keydown', e => {
+  if (e.key==='Escape') {
+    closeDetail(); closeConfirm();
+    document.getElementById('sidebar').classList.remove('open');
+  }
+});
+
+// ============================================================
+// 자동 새로고침 (5분)
+// ============================================================
+setInterval(() => {
+  if (!document.getElementById('admin-app').classList.contains('hidden')) loadAll();
+}, 300000);
+
+// ============================================================
+// 초기화
+// ============================================================
+window.addEventListener('DOMContentLoaded', () => {
+  loadSettings();
+  // Enter 로그인
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !document.getElementById('login-screen').classList.contains('hidden')) doLogin();
+  });
+});
+</script>
+</body>
+</html>
